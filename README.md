@@ -1,0 +1,16 @@
+# 易境
+
+[進入易境](https://twsam.github.io/yijing/) · [易經入門](https://twsam.github.io/yijing/#learn) · [靜心起卦](https://twsam.github.io/yijing/#cast)
+
+繁體中文易經互動網站。可逐爻切換陰陽、對照本卦與變卦，或透過卦序故事、錯綜配對、八卦矩陣和背誦口訣學習六十四卦。
+
+## 執行方式
+
+直接以瀏覽器開啟 index.html 即可使用。無需建置或安裝套件。收藏保存在目前瀏覽器，起卦結果可透過網址重現。
+
+## 資料與字型
+
+- 卦辭與爻辭取自維基文庫《周易》，透過 [meihua 公版經文資料](https://github.com/toastedqu/meihua/blob/main/app/data/classics.json) 整理並轉為繁體。白話導讀供學習參考。
+- 卦序故事改寫自[《序卦傳》](https://zh.wikisource.org/zh-hant/周易/序卦)，背誦口訣參照[《周易本義》卦歌](https://zh.wikisource.org/zh-hant/周易本義_(四庫全書本)/卦歌)。
+- 字型使用 Ma Shan Zheng 與 Noto Serif TC 的子集，授權見 [OFL-Ma.txt](OFL-Ma.txt) 和 [OFL-Noto.txt](OFL-Noto.txt)。
+- 大衍筮法以 1、5、7、3 的權重快速模擬四種爻，三枚銅錢法獨立模擬三次投擲。
