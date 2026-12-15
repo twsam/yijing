@@ -1,5 +1,5 @@
 // Bump RELEASE with every deployment, including asset-only fixes.
-const RELEASE='1.9.0'
+const RELEASE='1.9.1'
 const prefix='twsam-yijing-'
 const cacheName=prefix+RELEASE
 const root=self.registration.scope

@@ -27,6 +27,42 @@ const server=http.createServer((req,res)=>{
  await p.reload()
  assert.equal(await p.inputValue('#birth-hour'),'1')
  const go=async hash=>{await p.evaluate(h=>location.hash=h,hash)}
+ await go('cast/plum')
+ for(const [mode,count] of [['d',2],['t',3],['a',1],['u',0],['w',0]]){
+  await p.click('[data-mode='+mode+']')
+  assert.equal(await p.isVisible('#random-report'),!!count)
+  if(!count)continue
+  const inputs=p.locator('#numbers input'),first=inputs.first()
+  assert.equal(await inputs.count(),count)
+  assert(await p.isDisabled('.plum-form .btn'))
+  await p.click('#random-report')
+  assert(await inputs.evaluateAll(xs=>xs.every(x=>Number.isInteger(+x.value)&&+x.value>=1&&+x.value<=99)))
+  assert.equal(await first.getAttribute('maxlength'),'2')
+  for(const bad of ['0','00','-1','01','x','']){
+   await first.fill(bad)
+   assert(await p.isDisabled('.plum-form .btn'))
+  }
+  await first.evaluate(el=>{
+   const clipboardData=new DataTransfer()
+   clipboardData.setData('text/plain','100')
+   el.dispatchEvent(new ClipboardEvent('paste',{clipboardData,bubbles:true,cancelable:true}))
+  })
+  assert((await p.innerText('#report-error')).includes('未貼上'))
+  for(const good of ['1','99']){
+   await first.fill(good)
+   assert(await p.isEnabled('.plum-form .btn'))
+  }
+  await first.evaluate(el=>{el.value='100';el.dispatchEvent(new Event('input',{bubbles:true}))})
+  assert(await p.isDisabled('.plum-form .btn'))
+  await p.click('#random-report')
+  assert(await p.isEnabled('.plum-form .btn'))
+ }
+ await go('learn/13')
+ await p.waitForSelector('.practice-link')
+ assert((await p.innerText('.reading')).includes('火澤睽'))
+ await go('me')
+ await p.waitForSelector('#birth-hour')
+
  let saved
  for(const [k,inputs,up,low,line] of [['u',[],2,6,6],['d',['10','15'],2,7,5],['t',['10','15','12'],2,7,6],['w',['今日宜出行？'],2,3,3],['a',['2'],2,8,2]]){
  for(const h of [0,1]){
@@ -60,7 +96,7 @@ const server=http.createServer((req,res)=>{
  await p.goto(saved);await p.reload();await p.waitForSelector('.plum-info')
  assert((await p.innerText('.plum-info')).includes('第 4 爻動'))
  await go('learn/13');await p.click('.practice-link .btn');await p.waitForSelector('.choices')
- assert.equal(await p.evaluate(()=>bank(13).length),6)
+ assert.equal(await p.evaluate(()=>bank(13).length),7)
  for(const width of [320,390,1280]){
  await p.setViewportSize({width,height:844})
  for(const hash of ['me','learn/13','quiz/13','cast/plum']){

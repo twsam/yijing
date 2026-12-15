@@ -100,7 +100,12 @@ function plumPage(){
  <p class="hint">選擇取法 · 台灣時間（UTC+8）</p>
  <form class="casting plum-form" autocomplete="off">
  <div class="plum-tabs">${Object.entries(plumModes).map(([k,[name]])=>`<button type="button" data-mode="${k}">${name}</button>`).join('')}</div>
- <p id="rule"></p><div id="numbers"></div>
+ <p id="rule"></p>
+ <div id="report-tools" hidden>
+ <div class="between"><strong>報數 · 1～99</strong><button id="random-report" type="button">${icon('random')}隨機取數</button></div>
+ <small>靜心片刻，憑第一直覺輸入數字，不必刻意計算。</small>
+ </div>
+ <div id="numbers"></div><small id="report-error" role="status"></small>
  <div class="between"><strong>起卦時間</strong><button type="button" class="more">使用現在時間</button></div>
  <div class="date-fields"><label>國曆日期<input type="date" min="1901-01-01" max="2099-12-31" required></label>
  <label>時間<input type="time" required></label></div>
@@ -122,12 +127,14 @@ function plumPage(){
    form.querySelector('.btn').disabled=true
    return
   }
-  const nums=Array.from(form.querySelectorAll('[inputmode=numeric]'),i=>/^\d{1,9}$/.test(i.value)?Number(i.value):0)
+  const fields=[...form.querySelectorAll('#numbers input')]
+  const nums=fields.map(i=>/^[1-9][0-9]?$/.test(i.value)?Number(i.value):0)
+  $('#report-error').textContent=fields.some((i,j)=>i.value&&!nums[j])?'請輸入 1～99 的整數，開頭請勿填 0。':''
   const count=kind==='w'?($('#words').value.match(/\p{Script=Han}/gu)||[]).length:0
   const ok=d&&nums.every(n=>n>0)&&(kind!=='w'||count>=2)
   form.querySelector('.btn').disabled=!ok
   if(!ok){
-   $('#formula').textContent=!d?'':kind==='w'?`已計 ${count} 字，請輸入至少兩個漢字。`:'請填入 1 至 999999999 的正整數。'
+   $('#formula').textContent=!d?'':kind==='w'?`已計 ${count} 字，請輸入至少兩個漢字。`:'請填完報數欄位，或點「隨機取數」。'
    return
   }
   const [a,b,c]=nums
@@ -143,12 +150,27 @@ function plumPage(){
  }
  function select(k){
   kind=k
+  $('#report-tools').hidden=!plumModes[k][2]
   for(const btn of form.querySelectorAll('[data-mode]'))btn.setAttribute('aria-pressed',btn.dataset.mode===k)
   $('#rule').textContent=(k==='u'?'年月日時起例 · ':'本站練習取法 · ')+plumModes[k][1]
-  $('#numbers').innerHTML=k==='w'?'<label>輸入一句話<textarea id="words" spellcheck="false" rows="2" required></textarea></label>':Array.from({length:plumModes[k][2]},(_,i)=>`<label>第${'一二三'[i]}數<input inputmode="numeric" maxlength="9" required></label>`).join('')
+  $('#numbers').innerHTML=k==='w'?'<label>輸入一句話<textarea id="words" spellcheck="false" rows="2" required></textarea></label>':Array.from({length:plumModes[k][2]},(_,i)=>`<label>第${'一二三'[i]}數<input inputmode="numeric" maxlength="2" pattern="[1-9][0-9]?" placeholder="1～99" aria-describedby="report-error" required></label>`).join('')
   sync()
  }
  for(const btn of form.querySelectorAll('[data-mode]'))btn.onclick=()=>select(btn.dataset.mode)
+ $('#random-report').onclick=()=>{
+  for(const field of form.querySelectorAll('#numbers input'))field.value=String(1+Math.floor(Math.random()*99))
+  sync()
+ }
+ // Reject oversized pastes before maxlength silently turns 100 into 10.
+ $('#numbers').onpaste=e=>{
+  const field=e.target
+  if(!field.matches('input')||!e.clipboardData)return
+  const value=field.value.slice(0,field.selectionStart)+e.clipboardData.getData('text/plain')+field.value.slice(field.selectionEnd)
+  if(!/^[1-9][0-9]?$/.test(value)){
+   e.preventDefault()
+   $('#report-error').textContent='未貼上。請使用 1～99 的整數。'
+  }
+ }
  form.oninput=sync
  form.querySelector('.more').onclick=now
  form.onsubmit=e=>{
