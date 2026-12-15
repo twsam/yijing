@@ -1,5 +1,5 @@
 @font-face{font-family:Brush;src:url(mashanzheng.woff2)}
-@font-face{font-family:Song;src:url(notoseriftc.woff2?v=239dda1);font-weight:100 900}
+@font-face{font-family:Song;src:url(notoseriftc.woff2?v=33d59ce);font-weight:100 900}
 :root{--ink:#192f2b;--jade:#194e47;--red:#ad422b;--line:#dcd3bf;--gold:#9c7744;--paper:#faf7ef;--muted:#65695e}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Song,"PMingLiU",serif}
@@ -442,4 +442,27 @@ a.side .priority{left:calc(100% + 8px)}
 .trio a{font-size:14px}
 .trio .figure .bar{width:50px}
 .phase{font-size:13px;grid-template-columns:1fr 1fr .9fr 1fr}
+}
+.extension{margin:24px 0}
+.extra-study{border-top:1px solid var(--line);padding:14px 0}
+.extra-study summary{font-size:19px;color:var(--jade);cursor:pointer}
+.extra-study summary span{float:right;font-size:14px;color:#866339;line-height:2.2}
+.extra-study>a,.extra-study button.more{margin:14px 14px 0 0}
+.ranks>div{display:grid;grid-template-columns:1fr 1fr .6fr 2fr;align-items:center;gap:6px;padding:10px;border-bottom:1px solid var(--line)}
+.ranks b,.day-list b{color:var(--red)}
+.ranks span{color:#645c4e;font-size:14px}
+.extension small,.timing small,#season-demo small{color:#695835;font-size:14px}
+.reading:has(#event-note) label,.extra-study label{display:block;margin-top:16px}
+#event-note,.extra-study select,.course select{display:block;background:#fffdf7;width:100%;border:1px solid var(--line);border-radius:5px;padding:10px;font:16px/1.7 "Microsoft JhengHei",sans-serif;margin:6px 0}
+#event-reading{background:#edeadd;margin:16px 0;padding:15px;color:var(--jade)}
+#save-event:disabled{display:none}
+.day-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.day-list span{background:#edeadd;padding:10px;text-align:center}
+@media(max-width:560px){
+.extra-study summary{font-size:17px}
+.extra-study summary span{font-size:12px}
+.ranks>div{font-size:14px;grid-template-columns:1fr 1.3fr .5fr 1.6fr;padding:9px 0}
+.ranks span,.timing button{font-size:13px}
+.day-list span{font-size:14px;padding:8px 2px}
+.day-list b{display:block}
 }

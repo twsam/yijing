@@ -17,7 +17,7 @@
 
 ## 卦記與學習
 
-- [易經學堂](https://twsam.github.io/yijing/#learn) 的八章可直接用 #learn/1 到 #learn/8 打開。
+- [易經學堂](https://twsam.github.io/yijing/#learn) 的十二章可直接用 #learn/1 到 #learn/8 打開。
 - [手動輸入](https://twsam.github.io/yijing/#cast/manual) 接受由初爻到上爻的六個數字，可逐爻選擇或一次貼上。
 - 結果頁選「儲存卦記」才會寫入本機。筆記不隨網址或 AI 提問分享。JSON 備份為明文，請自行保管。匯入時同一筆 ID 以現存資料為準。
 - 卦象與爻位教學可參考[卦理基礎](https://sctc.amtbtn.org/resource/doc/f63fec52538b45.pdf#page=7)。
@@ -32,4 +32,5 @@
 
 ## 梅花易數體用
 
-[學堂第九章](https://twsam.github.io/yijing/#learn/9) 可自選本卦和動爻。時間卦以含動爻的三爻卦為用，另一卦為體，對照本卦、上下互與變動後的用卦。乾坤依[卷一](https://zh.wikisource.org/zh-hant/梅花易數/卷一)所載另一取法從變卦取互。此為[卷二](https://zh.wikisource.org/zh-hant/梅花易數/卷二)體用生剋的入門導讀，未推算時令旺衰與外應。
+[學堂第九章](https://twsam.github.io/yijing/#learn/9) 可自選本卦和動爻。時間卦以含動爻的三爻卦為用，另一卦為體，對照本卦、上下互與變動後的用卦。乾坤依[卷一](https://zh.wikisource.org/zh-hant/梅花易數/卷一)所載另一取法從變卦取互。此為[卷二](https://zh.wikisource.org/zh-hant/梅花易數/卷二)體用生剋的入門導讀，第十至十二章為時令旺衰、外應與應期練習。旺衰依農曆月數簡化，不採節氣換月。外應由使用者選填，只有確認儲存後才寫入卦記。應期以 2026-12-16 甲子日為基準，按台灣民用日期推算日支，列出次日起一輪地支供觀察，並非預測期限。
+

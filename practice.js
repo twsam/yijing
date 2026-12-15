@@ -134,6 +134,7 @@ function buildQuestion(c,count,name,why){
 }
 function bank(ch){
  if(ch===9)return plumQuestions()
+ if(ch>=10)return advancedQuestions(ch)
  const q=question,t=choose([0,1,2,3,4,5,6,7]),b=choose(book),names=book.map(shortName)
  const all=book.map(v=>v.name)
  if(ch===1)return [

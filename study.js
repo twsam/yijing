@@ -7,13 +7,16 @@ const lessons=[
  ['互卦、錯卦與綜卦','取中爻、反轉陰陽、顛倒或交換。',17],
  ['當位、得中與相應','比較既濟與未濟的六個位置。',21],
  ['承、乘、比','從相鄰兩爻看上下關係。',42],
- ['梅花易數的體與用','切換動爻，比較五行生剋與互變。',56]
+ ['梅花易數的體與用','切換動爻，比較五行生剋與互變。',56],
+ ['時令旺衰','換一個月份，看五行的強弱變化。',18],
+ ['外應與取象','分清當時見聞與自己的聯想。',9],
+ ['應期與卦氣','用干支日練習選擇觀察時間。',45]
 ]
 function learn(id){
  const i=Number(id)-1
  const index=lessons.map(([name,note,c],j)=>`<a href="#learn/${j+1}">${figure(c,j<2?3:6)}<div><em>第 ${j+1} 章</em><strong>${name}</strong><span>${note}</span></div>${icon('arrow')}</a>`)
  if(!lessons[i])return `<section class="section wrap">${title('易經學堂')}<p class="hint">從第一章開始，或直接選擇想練習的主題</p><div class="quiz-actions"><a class="btn" href="#quiz">章節測驗與成績 →</a><a class="more" href="#daily">每日一卦</a></div>
- ${[0,3,5].map((start,j)=>`<h4 class="chapter">${['入門 · 認識卦象','應用 · 背卦與解卦','進階 · 卦象與爻位'][j]}</h4><div class="syllabus">${index.slice(start,[3,5,lessons.length][j]).join('')}</div>`).join('')}</section>`
+ ${[0,3,5,8].map((start,j)=>`<h4 class="chapter">${['入門 · 認識卦象','應用 · 背卦與解卦','進階 · 卦象與爻位','專題 · 梅花易數'][j]}</h4><div class="syllabus">${index.slice(start,[3,5,8,lessons.length][j]).join('')}</div>`).join('')}</section>`
  const jump=k=>lessons[k]?`<a href="#learn/${k+1}">${k<i?'← 上一章':'下一章 →'}</a>`:'<span></span>'
  return `<section class="section wrap course"><div class="between"><a href="#learn">← 章節目錄</a><em>第 ${i+1} 章 ／ ${lessons.length}</em></div>
  <h2>${lessons[i][0]}</h2><div class="reading">${chapterBody(i)}<div class="practice-link"><span>本章練習 · 5 題</span><a class="btn" href="#quiz/${i+1}">開始測驗 →</a></div></div>
@@ -82,5 +85,6 @@ function chapterBody(i){
  if(i===3)return `<p>〈上下經卦名次序歌〉依照文王卦序編排。每句七字，先背上經，再從咸、恆開始背下經。</p>${chant()}`
  if(i===4)return `${lesson()}`
  if(i===8)return plumLesson()
+ if(i>=9)return furtherLesson(i+1)
  return advanced(i)
 }

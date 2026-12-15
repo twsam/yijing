@@ -8,7 +8,7 @@ function readJournal(){
  return list
 }
 function validEntry(r){
- return r&&typeof r.id==='string'&&/^[a-f0-9-]{36}$/.test(r.id)&&validCast(r.cast)&&categories.includes(r.category)&&Number.isFinite(r.time)&&Number.isFinite(new Date(r.time).getTime())&&Object.keys(fields).every(k=>typeof r[k]==='string')
+ return r&&(r.sign===undefined||typeof r.sign==='string')&&typeof r.id==='string'&&/^[a-f0-9-]{36}$/.test(r.id)&&validCast(r.cast)&&categories.includes(r.category)&&Number.isFinite(r.time)&&Number.isFinite(new Date(r.time).getTime())&&Object.keys(fields).every(k=>typeof r[k]==='string')
 }
 function updateJournal(fn){
  try{
@@ -28,11 +28,12 @@ function editNote(castId,id,question=''){
  let entry
  try{entry=readJournal().find(r=>r.id===id)}catch{alert('無法讀取本機卦記，請檢查瀏覽器儲存設定。');return}
  const dialog=document.createElement('dialog')
+ const labels=castId[0]==='p'?{...fields,sign:'外應記錄與取象'}:fields
  dialog.className='note-dialog'
  dialog.innerHTML=`<form><div class="between"><h4>${entry?'編輯':'儲存'}卦記</h4><button type="button" class="cancel">取消 ×</button></div>
  <p>${castNames(castId)}　·　${castId.slice(1,7)}　${castStamp(castId)}</p>
  <label>分類<select name="category">${categories.map(c=>`<option>${c}</option>`).join('')}</select></label>
- ${Object.entries(fields).map(([k,label])=>`<label>${label}<textarea name="${k}" rows="${k==='question'?2:3}" placeholder="選填"></textarea></label>`).join('')}
+ ${Object.entries(labels).map(([k,label])=>`<label>${label}<textarea name="${k}" rows="${k==='question'?2:3}" placeholder="選填"></textarea></label>`).join('')}
  <small>只存於這個瀏覽器。分享卦象網址或複製給 AI 時不含這些筆記。</small>
  <button type="submit" class="btn">儲存卦記</button></form>`
  document.body.append(dialog)
@@ -40,11 +41,13 @@ function editNote(castId,id,question=''){
  dialog.onclose=()=>dialog.remove()
  dialog.querySelector('.cancel').onclick=()=>dialog.close()
  form.elements.question.value=question
- if(entry)for(const el of form.elements)if(el.name)el.value=entry[el.name]
+ if(entry)for(const el of form.elements)if(el.name)el.value=entry[el.name]??''
+ if(!entry&&form.elements.sign)form.elements.sign.value=signDrafts.get(castId)?.entry||''
  form.onsubmit=e=>{
   e.preventDefault()
   const row={id:entry?.id||crypto.randomUUID(),cast:castId,time:entry?.time||Date.now(),...Object.fromEntries(new FormData(form))}
   if(updateJournal(list=>[row,...list.filter(r=>r.id!==row.id)])){
+   signDrafts.delete(castId)
    dialog.close()
    if(location.hash==='#journal')journal()
    else location.hash='journal'
@@ -95,9 +98,9 @@ function journal(){
   <h4>${castNames(r.cast)}</h4><p class="question"></p>
   <div class="note-actions"><a class="more" href="#cast/${r.cast}">查看卦象 →</a><button>編輯筆記</button><button>刪除</button></div>`
   card.querySelector('.question').textContent=r.question||'未填問題'
-  for(const k of ['thought','ai','outcome'])if(r[k]){
+  for(const k of ['thought','ai','outcome','sign'])if(r[k]){
    const part=document.createElement('details')
-   part.innerHTML=`<summary>${fields[k]}</summary><p></p>`
+   part.innerHTML=`<summary>${fields[k]||"外應記錄與取象"}</summary><p></p>`
    part.querySelector('p').textContent=r[k]
    card.insertBefore(part,card.lastElementChild)
   }
@@ -135,3 +138,4 @@ function manual(){
   location.hash='cast/m'+digits
  }
 }
+

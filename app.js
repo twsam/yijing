@@ -74,9 +74,9 @@ function comparison(origin,next,moving,base){
  <div class="positions">${positions}</div>
  <a class="side" href="${base}/${next.n}">${column(next,'變卦')}<small class="more">查看變卦 ${icon('arrow')}</small></a></div>`
 }
-function detail(b,moving=[],base='#read',next=null,plum=false){
+function detail(b,moving=[],base='#read',next=null,plum=false,extra=null){
  const compare=next&&moving.length
- return `<div class="reading">${compare?comparison(b,next,moving,base):''}${compare?(plum&&moving.length===1?plumGuide(b,moving[0]):guide(b,next,moving)):''}<div class="panel intro${compare?' summary':''}">${compare?'':figure(b.code,6,moving)}<article><div class="between"><em>${compare?'本卦 · ':''}第 ${num(b)} 卦</em>${saveButton(b)}</div><h3>${b.name}</h3>${group(b.code>>3,true)}${group(b.code&7,false)}
+ return `<div class="reading">${compare?comparison(b,next,moving,base):''}${compare?(plum&&moving.length===1?plumGuide(b,moving[0])+furtherPanel(extra):guide(b,next,moving)):''}<div class="panel intro${compare?' summary':''}">${compare?'':figure(b.code,6,moving)}<article><div class="between"><em>${compare?'本卦 · ':''}第 ${num(b)} 卦</em>${saveButton(b)}</div><h3>${b.name}</h3>${group(b.code>>3,true)}${group(b.code&7,false)}
  <p>${b.gloss[0]}</p><a class="more" href="#lab" onclick="code=${b.code};historyCodes=[]">在實驗室變爻 →</a></article></div>
  ${next&&!compare?guide(b,next,moving):''}<h4>卦辭</h4><blockquote>${b.quote}</blockquote>
  <h4>六爻導讀</h4><p>由初爻往上讀，灰字為白話導讀。點選右側卦名可查看單爻變化。</p>
@@ -148,6 +148,7 @@ function cast(snapshot='',target=''){
   const code=throws.reduce((a,v,j)=>a|((v%2)<<j),0)
   const origin=find(code),next=find(moving.reduce((a,j)=>a^(1<<j),code))
   const view=book.find(b=>String(b.n)===target)
+  const extra=furtherData(snapshot)
   const back=`<a class="more" href="${base}">← 返回本卦・${origin.name}</a>`
   const restartButton=`<button class="btn recast" onclick="restart()">${icon('reset')}重新起卦</button>`
   const copyButton=`<button class="btn light copy-ai" title="複製本次起卦資料、經文和提問範本"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3V15H5"/></svg><span aria-live="polite">複製給 AI</span></button>`
@@ -157,10 +158,11 @@ function cast(snapshot='',target=''){
   <div class="result">${result}${copyButton}${noteButton}</div>
   ${!view&&method==='p'?plumInfo(snapshot):''}
   ${!view&&!moving.length?'<p class="hint">六爻皆靜，卦象不變。</p>':''}
-  ${detail(view||origin,view?[]:moving,base,view?null:next,method==='p')}
+  ${detail(view||origin,view?[]:moving,base,view?null:next,method==='p',extra)}
   <div class="result end-actions">${view?back:''}${noteButton}${copyButton}${restartButton}</div>
   <dialog id="copyFallback"><p>瀏覽器無法自動複製，請複製下方已選取的文字。</p><textarea readonly aria-label="起卦資料與 AI 提問"></textarea><form method="dialog"><button class="btn">關閉</button></form></dialog></section>`
-  const prompt=aiPrompt(origin,next,moving)+(castStamp(snapshot)?'\n台灣時間　'+castStamp(snapshot):'')
+  if(extra&&!view)bindSigns(extra.r.body,snapshot)
+  const prompt=aiPrompt(origin,next,moving)+furtherPrompt(extra)+(castStamp(snapshot)?'\n台灣時間　'+castStamp(snapshot):'')
   main.querySelectorAll('.copy-ai').forEach(btn=>btn.onclick=()=>copyReading(btn,prompt))
   return
  }
@@ -196,7 +198,7 @@ function route(){
  else if(page==='cast'&&id==='plum')plumPage()
  else if(page==='cast'&&id==='manual')manual()
  else if(page==='cast')cast(id,target)
- else if(page==='learn'){main.innerHTML=learn(id);if($('#plum-book'))$('#plum-book').onchange=updatePlumDemo}
+ else if(page==='learn'){main.innerHTML=learn(id);if($('#plum-book'))$('#plum-book').onchange=updatePlumDemo;if(id==='11')bindSigns(7)}
  else if(page==='list')browse(id)
  else if(page==='saved')library(true)
  else if(page==='read'&&book[id-1])main.innerHTML=`<section class="section wrap">${detail(book[id-1])}</section>`
