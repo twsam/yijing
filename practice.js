@@ -35,7 +35,7 @@ function dailyView(full=false){
  <h4>${b.name} · 卦辭</h4><blockquote>${b.quote}</blockquote><p>${b.gloss[0]}</p>
  <div class="guide"><em>今日動爻</em><h4>${b.lines[line-1]}</h4><p>${b.gloss[line]}。</p>
  <strong>今日一問</strong><p>${prompts[b.n]}</p>
- <div class="note-actions">${link(b,'本卦詳解')}<button class="more" onclick="editNote('d${values.join('')}')">寫入卦記</button></div></div>
+ <div class="note-actions">${link(b,'本卦詳解')}<button class="more" onclick="editNote('d${values.join('')}',null,'${date} · ${lunar} · 午時　${prompts[b.n]}')">寫入卦記</button></div></div>
  <details class="calculation"><summary>今天的卦是怎麼算的？</summary>
  <p>依<a class="more" href="https://zh.wikisource.org/zh-hant/梅花易數/卷一" target="_blank" rel="noopener">《梅花易數》年月日時起例 ↗</a>取數。本站以農曆正月初一換年，閏月沿用原月數，統一取午時（7），台灣時間午夜更新。這是每日研讀，與個人隨機起卦分開。</p>
  <p>年支自子起 1，依序到亥 12。先天卦數依序為乾、兌、離、震、巽、坎、艮、坤。取餘數時，餘 0 就用除數。</p>
@@ -150,7 +150,7 @@ function runQuiz(items,ch,retry=false,daily=false){
    root.querySelector('.again-quiz').onclick=()=>startChapter(ch)
    return
   }
-  let current=q.count?q.key^((1<<q.count)-1):0
+  let current=q.count?q.key^(1+Math.floor(Math.random()*((1<<q.count)-1))):0
   root.innerHTML=`<div class="quiz-card"><div class="between"><em>${daily?'每日練習':retry?'錯題複習':'章節練習'}</em><small>${at+1} ／ ${items.length}</small></div>
   <progress value="${at+1}" max="${items.length}"></progress>
   <h4>${q.text}</h4>${q.image?`<div class="quiz-image">${q.image}</div>`:''}

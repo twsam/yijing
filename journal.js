@@ -23,7 +23,7 @@ function castNames(s){
  const b=toBook(x=>x%2),z=toBook(x=>x===6||x===7)
  return b.name+(b===z?' · 六爻皆靜':' → '+z.name)
 }
-function editNote(castId,id){
+function editNote(castId,id,question=''){
  if(!validCast(castId))return
  let entry
  try{entry=readJournal().find(r=>r.id===id)}catch{alert('無法讀取本機卦記，請檢查瀏覽器儲存設定。');return}
@@ -39,6 +39,7 @@ function editNote(castId,id){
  const form=dialog.querySelector('form')
  dialog.onclose=()=>dialog.remove()
  dialog.querySelector('.cancel').onclick=()=>dialog.close()
+ form.elements.question.value=question
  if(entry)for(const el of form.elements)if(el.name)el.value=entry[el.name]
  form.onsubmit=e=>{
   e.preventDefault()
