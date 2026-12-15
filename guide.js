@@ -30,15 +30,16 @@ function guide(origin,next,moving){
   const source=count<3?origin:next
   content=references.map((j,i)=>item((i?'◇ 輔助':'◆ 主要')+'參考 · '+(count<3?'本卦':'變卦'),source,source.lines[j],source.gloss[j+1]+'。')).join('')
  }else if(count===0)content=quote('本卦',origin)
- else if(count===3)content=quote('本卦 · 貞',origin)+quote('變卦 · 悔',next)
+ else if(count===3)content=quote('本卦卦辭 · 貞',origin)+quote('變卦卦辭 · 悔',next)
  else if(origin.n<=2){
   const yang=origin.n===1
   heading=yang?'乾卦六爻皆變，讀用九':'坤卦六爻皆變，讀用六'
   content=yang?item('本卦',origin,'用九：見群龍無首，吉。','群龍各展所長，沒有誰爭做首領。'):item('本卦',origin,'用六：利永貞。','長久守持柔順正固的品德。')
- }else content=quote('變卦',next)
+ }else content=quote('變卦卦辭',next)
+ const showReference=references.length>0||(count===6&&origin.n<=2)
  return `<section class="guide"><h4>解卦指引<small>${count?count+' 爻動':'六爻皆靜'}</small></h4>
  <strong>${heading}</strong>${content}
- ${count===1||count===2?`<p>變卦參考 · ${next.name}　${next.gloss[0]}</p>`:''}
+ ${showReference?quote('變卦參考卦辭',next):''}
  <details><summary>為什麼這樣解卦？</summary><p>${rules[count][1]}</p>
  <p>這是依朱熹《易學啟蒙》整理的入門讀法，供學習與反思。不同流派取法有別。</p>
  <a class="more" href="https://zh.wikisource.org/wiki/易學啟蒙通釋_(四庫全書本)/卷下" target="_blank" rel="noopener">對照《易學啟蒙通釋》卷下 ↗</a></details></section>`
