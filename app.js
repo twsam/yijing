@@ -61,9 +61,9 @@ function library(saved){
  $('input').oninput=update;update()
 }
 function comparison(origin,next,moving,base){
- const column=(b,label)=>`<em>${label} · 第 ${num(b)} 卦</em><strong>${b.name}</strong>${figure(b.code,6,moving)}`
+ const column=(b,label)=>`<em>${label} · 第 ${num(b)} 卦</em><strong>${b.name}</strong>${markedFigure(b,moving,b===next)}`
  const positions=order.map(j=>moving.includes(j)
-  ? `<span class="changed" aria-label="${'初二三四五上'[j]}爻由${throws[j]===9?'陽變陰':'陰變陽'}">${'初二三四五上'[j]}爻動 ${icon('arrow')}</span>`
+  ? `<span class="changed" aria-label="${'初二三四五上'[j]}爻由${(origin.code>>j&1)?'陽變陰':'陰變陽'}">${'初二三四五上'[j]}爻動 ${icon('arrow')}</span>`
   : `<span>${'初二三四五上'[j]}爻</span>`).join('')
  return `<div class="panel compare">
  <div class="side">${column(origin,'本卦')}<small>動爻共 ${moving.length} 處</small></div>
@@ -72,9 +72,9 @@ function comparison(origin,next,moving,base){
 }
 function detail(b,moving=[],base='#read',next=null){
  const compare=next&&moving.length
- return `<div class="reading">${compare?comparison(b,next,moving,base):''}<div class="panel intro${compare?' summary':''}">${compare?'':figure(b.code,6,moving)}<article><div class="between"><em>${compare?'本卦 · ':''}第 ${num(b)} 卦</em>${saveButton(b)}</div><h3>${b.name}</h3>${group(b.code>>3,true)}${group(b.code&7,false)}
+ return `<div class="reading">${compare?comparison(b,next,moving,base):''}${compare?guide(b,next,moving):''}<div class="panel intro${compare?' summary':''}">${compare?'':figure(b.code,6,moving)}<article><div class="between"><em>${compare?'本卦 · ':''}第 ${num(b)} 卦</em>${saveButton(b)}</div><h3>${b.name}</h3>${group(b.code>>3,true)}${group(b.code&7,false)}
  <p>${b.gloss[0]}</p><a class="more" href="#lab" onclick="code=${b.code};historyCodes=[]">在實驗室變爻 →</a></article></div>
- <h4>卦辭</h4><blockquote>${b.quote}</blockquote>
+ ${next&&!compare?guide(b,next,moving):''}<h4>卦辭</h4><blockquote>${b.quote}</blockquote>
  <h4>六爻導讀</h4><p>由初爻往上讀，灰字為白話導讀。點選右側卦名可查看單爻變化。</p>
  ${b.lines.map((l,j)=>{let next=find(b.code^(1<<j));return `<div class="row ${moving.includes(j)?'activeLine':''}"><div>${moving.includes(j)?'<em>動爻　</em>':''}${l}<p>${b.gloss[j+1]}。</p></div>${link(next,next.name,base)}</div>`}).join('')}
  ${b.n<=2?b.n===1?'<div class="row"><div>用九：見群龍無首，吉。<p>群龍各展所長，沒有誰爭做首領。</p></div></div>':'<div class="row"><div>用六：利永貞。<p>長久守持柔順正固的品德。</p></div></div>':''}
@@ -157,7 +157,7 @@ function learn(){return `<section class="section wrap">${title('易經入門')}<
  <small>口訣出自<a class="more" href="https://zh.wikisource.org/zh-hant/周易本義_(四庫全書本)/卦歌" target="_blank" rel="noopener">《周易本義》卦歌 ↗</a>，原文「盌」今寫作「碗」。</small>
  <h4>三　重卦與變爻</h4><p>下三爻是下卦，上三爻是上卦。上下各有八種選擇，合起來便有六十四卦。例如下乾上坤，先念上面的地，再念下面的天，就是地天泰。</p>
  <p>試著把乾為天最下方的初九改成陰爻。下卦就從乾變成巽，上卦仍是乾，於是得到天風姤。改變前稱本卦，改變後稱變卦。</p>
- <a href="#lab" class="btn" onclick="code=63;historyCodes=[]">動手試一試 →</a><h4>四　六十四卦背誦口訣</h4><p>〈上下經卦名次序歌〉依照文王卦序編排。每句七字，先背上經，再從咸、恆開始背下經。</p>${chant()}</div></section>`}
+ <a href="#lab" class="btn" onclick="code=63;historyCodes=[]">動手試一試 →</a><h4>四　六十四卦背誦口訣</h4><p>〈上下經卦名次序歌〉依照文王卦序編排。每句七字，先背上經，再從咸、恆開始背下經。</p>${chant()}${lesson()}</div></section>`}
 function route(){
  const [page,id,target]=location.hash.slice(1).split('/')
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(page==='read'?'list':page||'home')))
