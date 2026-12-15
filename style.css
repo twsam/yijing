@@ -1,5 +1,5 @@
 @font-face{font-family:Brush;src:url(mashanzheng.woff2)}
-@font-face{font-family:Song;src:url(notoseriftc.woff2?v=02f2bb8);font-weight:100 900}
+@font-face{font-family:Song;src:url(notoseriftc.woff2?v=239dda1);font-weight:100 900}
 :root{--ink:#192f2b;--jade:#194e47;--red:#ad422b;--line:#dcd3bf;--gold:#9c7744;--paper:#faf7ef;--muted:#65695e}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Song,"PMingLiU",serif}
@@ -417,4 +417,29 @@ a.side .priority{left:calc(100% + 8px)}
 .date-fields{display:block;margin:15px 0}
 .date-fields input{margin-bottom:14px}
 .plum-form .between{font-size:14px}
+}
+.plum-guide .roles,.trio,.element-strip,.phase{display:grid;text-align:center;align-items:center}
+.plum-guide .roles{grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.roles>div{display:flex;align-items:center;justify-content:center;gap:16px;padding:16px 0;background:#fffcf5;border:1px solid var(--line);border-radius:6px}
+.roles strong,.element-strip b{display:block;font-size:20px}
+.roles .figure{margin:0}
+.roles em,.trio em{font-size:14px}
+.trio{grid-template-columns:repeat(3,1fr);margin:22px 0;padding:18px 0;border-block:1px solid var(--line)}
+.trio a+a{border-left:1px solid var(--line)}
+.trio .figure{margin:14px auto}
+.trio .moving b{display:none}
+.phase{grid-template-columns:repeat(4,1fr);font-size:15px;background:#fffaf1;padding:10px 0;margin:10px 0 14px}
+.phase b{color:var(--red)}
+.element-strip{grid-template-columns:repeat(5,1fr);background:#edeadd;border-radius:6px;padding:16px 0}
+.element-strip b{color:var(--jade);margin-bottom:4px}
+#plum-book{background:#fffcf5;border:1px solid var(--line);padding:10px 16px;color:var(--jade);font:inherit}
+@media(max-width:570px){
+.plum-guide h4{font-size:19px;letter-spacing:1px}
+.plum-guide h4 small{font-size:14px}
+.roles>div{flex-direction:column;gap:9px}
+.roles em{letter-spacing:0}
+.roles strong{font-size:17px}
+.trio a{font-size:14px}
+.trio .figure .bar{width:50px}
+.phase{font-size:13px;grid-template-columns:1fr 1fr .9fr 1fr}
 }

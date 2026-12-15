@@ -29,3 +29,7 @@
 [梅花易數](https://twsam.github.io/yijing/#cast/plum) 參考[年月日時起例](https://zh.wikisource.org/zh-hant/梅花易數/卷一)。輸入台灣時間，以瀏覽器農曆換算，農曆正月初一換年，閏月取原月數。子時自 23 時起，午夜換日。網址會保留所選日期與時間，分享前請留意。舊版固定午時卦記仍可閱讀。
 
 [章節測驗](https://twsam.github.io/yijing/#quiz) 每次五題，支援錯題複習。分章最高分儲存在此瀏覽器，卦記備份不含成績。
+
+## 梅花易數體用
+
+[學堂第九章](https://twsam.github.io/yijing/#learn/9) 可自選本卦和動爻。時間卦以含動爻的三爻卦為用，另一卦為體，對照本卦、上下互與變動後的用卦。乾坤依[卷一](https://zh.wikisource.org/zh-hant/梅花易數/卷一)所載另一取法從變卦取互。此為[卷二](https://zh.wikisource.org/zh-hant/梅花易數/卷二)體用生剋的入門導讀，未推算時令旺衰與外應。

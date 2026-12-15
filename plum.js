@@ -28,7 +28,7 @@ function plumInfo(id){
  <p>上卦　年支 ${y} ＋ 月 ${month} ＋ 日 ${day} ＝ ${sum}。除以 8 餘 ${sum%8}，取 ${upper}（${trig[b.code>>3][0]}）。<br>
  下卦　${sum} ＋ ${branches[hour-1]}時 ${hour} ＝ ${total}。除以 8 餘 ${total%8}，取 ${lower}（${trig[b.code&7][0]}）。<br>
  動爻　${total} 除以 6 餘 ${total%6}，由下往上第 ${line} 爻動。</p>
- <small>餘 0 取除數。六爻數字由卦象及動爻換算。下方解卦指引沿用本站的朱熹變占法。</small></details>`
+ <small>餘 0 取除數。六爻數字由卦象及動爻換算。下方依梅花易數分析體用、互卦和變卦。</small></details>`
 }
 function plumPage(){
  main.innerHTML=`<section class="section wrap course">${title('梅花易數')}
@@ -39,7 +39,7 @@ function plumPage(){
  <label>時間<input type="time" required></label></div>
  <output aria-live="polite"></output>
  <button class="btn">${icon('cast')}依此時間起卦</button>
- <a class="again" href="#cast">返回起卦方式</a></form>
+ <a class="again" href="#cast">返回起卦方式</a></form><p class="hint"><a class="more" href="#learn/9">易經學堂 · 如何分體用？ →</a></p>
  <details class="calculation"><summary>如何取數？</summary>
  <p>參照<a class="more" href="https://zh.wikisource.org/zh-hant/梅花易數/卷一" target="_blank" rel="noopener">《梅花易數》年月日時起例 ↗</a>。年支和時支都從子 1 起，依序至亥 12。本站用農曆正月初一換年，閏月沿用原月數。子時為 23:00 至 00:59，日期於 00:00 切換。</p>
  <p>年支、農曆月、日相加，除以 8 取上卦。再加時支數，除以 8 取下卦，除以 6 取動爻。餘 0 取除數，先天卦數依序為乾、兌、離、震、巽、坎、艮、坤。</p></details></section>`

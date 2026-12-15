@@ -133,6 +133,7 @@ function buildQuestion(c,count,name,why){
  return {text:`點選每一爻切換陰陽，排出「${name}」。`,key:c,count,why}
 }
 function bank(ch){
+ if(ch===9)return plumQuestions()
  const q=question,t=choose([0,1,2,3,4,5,6,7]),b=choose(book),names=book.map(shortName)
  const all=book.map(v=>v.name)
  if(ch===1)return [
@@ -179,7 +180,7 @@ function scores(){
 function quizMenu(){
  const records=scores()
  return `<section class="section wrap course">${title('章節測驗')}<p class="hint">每章 5 題，完成後可重練錯題。最佳成績只存在這個瀏覽器。</p>
- <div class="between"><a class="more" href="#learn">← 易經學堂</a><em>完成 ${lessons.filter((_,i)=>Number.isInteger(records[i+1])).length} ／ 8 章</em></div>
+ <div class="between"><a class="more" href="#learn">← 易經學堂</a><em>完成 ${lessons.filter((_,i)=>Number.isInteger(records[i+1])).length} ／ ${lessons.length} 章</em></div>
  ${lessons.map(([name],i)=>`<a class="quiz-row" href="#quiz/${i+1}"><em>${i+1}</em>${name}<small>${Number.isInteger(records[i+1])?'最佳 '+records[i+1]+' / 5':'開始作答'} →</small></a>`).join('')}</section>`
 }
 function startChapter(ch){
@@ -206,7 +207,7 @@ function runQuiz(items,ch,retry=false,daily=false){
    root.innerHTML=`<div class="guide"><em>${retry?'錯題複習':'本章測驗'}完成</em><h4>答對 ${score} ／ ${items.length} 題</h4><p>${msg}</p>
    ${missed.map(m=>`<details><summary>${m.text} ${m.image||''}</summary><p>${m.count?figure(m.key,m.count):m.key} ${m.why}</p></details>`).join('')}
    <div class="quiz-actions">${missed.length?'<button class="btn review">重練錯題</button>':''}<button class="more again-quiz">再測一次</button>
-   <a href="#learn/${ch}">回本章</a>${ch<8?`<a href="#learn/${ch+1}">學習下一章 →</a>`:'<a href="#quiz">查看成績 →</a>'}</div></div>`
+   <a href="#learn/${ch}">回本章</a>${ch<lessons.length?`<a href="#learn/${ch+1}">學習下一章 →</a>`:'<a href="#quiz">查看成績 →</a>'}</div></div>`
    if(missed.length)root.querySelector('.review').onclick=()=>runQuiz(missed,ch,true)
    root.querySelector('.again-quiz').onclick=()=>startChapter(ch)
    return
