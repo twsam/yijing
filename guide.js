@@ -45,7 +45,7 @@ function guide(origin,next,moving){
  <a class="more" href="https://zh.wikisource.org/wiki/易學啟蒙通釋_(四庫全書本)/卷下" target="_blank" rel="noopener">對照《易學啟蒙通釋》卷下 ↗</a></details></section>`
 }
 function lesson(){
- return `<h4>五　如何解卦 · 動爻與變占法</h4>
+ return `
  <p>先由下往上數出老陰（6）和老陽（9），它們就是動爻。把動爻的陰陽反轉，就得到變卦。以下用朱熹《易學啟蒙》的取法，練習判斷該讀哪一段經文。</p>
  <p>選擇動爻數試看範例。硃紅色表示發生變化的位置，金色 ◆ 是主要參考爻，◇ 是輔助參考爻。讀整卦時不標菱形。</p>
  <div class="samples">${rules.map((_,i)=>`<button aria-pressed="${i===2}" onclick="showLesson(${i})">${i} 動</button>`).join('')}</div>

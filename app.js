@@ -33,7 +33,7 @@ function hero(){return `<section class="hero"><div class="wrap">
 <p>從陰陽的變化，讀懂易經的智慧。</p>
 <div class="actions"><a class="btn" href="#cast">${icon('cast')}靜心起卦</a><a class="btn light" href="#list">${icon('book')}探索六十四卦</a></div>
 </div></section>`}
-function lab(){return `<section class="wrap section">${title('卦象實驗室')}<p class="hint">點擊任一爻切換陰陽，觀察卦象的變化</p><div id="experiment" class="panel"></div></section>`}
+function lab(){return `<section class="wrap section">${title('卦象實驗室')}<p class="hint">點擊任一爻切換陰陽，觀察卦象的變化</p><div id="experiment" class="panel"></div><div id="study"></div></section>`}
 function change(c,j){
  if(c!==code)historyCodes.push(code)
  code=c
@@ -42,6 +42,10 @@ function change(c,j){
 }
 function experiment(){
  const b=find(code),last=historyCodes.at(-1)
+ if(location.hash.startsWith('#lab')){
+  if(location.hash!=='#lab/'+code)history.replaceState(null,'','#lab/'+code)
+  $('#study').innerHTML=studyPanel(code)
+ }else $('#study').innerHTML=`<div class="manual-link study-link"><a class="more" href="#lab/${code}">查看${b.name}的卦象關係與爻位 →</a></div>`
  $('#experiment').innerHTML=`<div class="builder"><div class="lines">${order.map(j=>{
  const y=code>>j&1,l=b.lines[j].slice(0,2)
  return `<button class="switch" aria-label="${l}，切換為${y?'陰':'陽'}爻" onclick="change(${code^(1<<j)},${j})"><span>${l}</span>${bar(y)}<small>${y?'陽':'陰'}</small></button>`
@@ -81,7 +85,7 @@ function detail(b,moving=[],base='#read',next=null){
  <div class="between bottom"><a href="#list">全部卦象</a><a target="_blank" rel="noopener" href="${b.url}">維基文庫原文 ↗</a></div></div>`
 }
 let method='y'
-const methods={y:'大衍筮法',c:'三枚銅錢法'}
+const methods={y:'大衍筮法',c:'三枚銅錢法',m:'手動輸入'}
 function draw(mode,random=Math.random){
  if(mode==='y'){
   const r=Math.floor(random()*16)
@@ -106,7 +110,7 @@ function aiPrompt(origin,next,moving){
  return [
   '我的問題與背景（可自行補充）＿＿＿＿',
   '請用繁體中文解讀以下已起好的《周易》卦象，保留原來的六爻順序，不必重新起卦。',
-  '', '【起卦資料】',method==='y'?'大衍筮法（1、5、7、3 權重快速模擬）':'三枚銅錢法',
+  '', '【起卦資料】',method==='y'?'大衍筮法（1、5、7、3 權重快速模擬）':methods[method],
   '由初爻至上爻（由下往上）　'+throws.join(' '),...lines,
   count?`動爻共 ${count} 個　${[...moving].reverse().map(j=>origin.lines[j].slice(0,2)).join('、')}`:'六爻皆靜，無變卦。',
   '',`【本卦】第 ${origin.n} 卦　${origin.name}`,origin.quote,
@@ -131,8 +135,8 @@ async function copyReading(button,text){
  }
 }
 function cast(snapshot='',target=''){
- if(!snapshot && throws.length===6) throws=[]
- if(/^[yc][6789]{6}$/.test(snapshot)){
+ if(!snapshot && throws.length===6){throws=[];if(method==='m')method='y'}
+ if(validCast(snapshot)){
   method=snapshot[0]
   throws=Array.from(snapshot.slice(1),Number)
  }
@@ -146,20 +150,22 @@ function cast(snapshot='',target=''){
   const back=`<a class="more" href="${base}">← 返回本卦・${origin.name}</a>`
   const restartButton=`<button class="btn recast" onclick="restart()">${icon('reset')}重新起卦</button>`
   const copyButton=`<button class="btn light copy-ai" title="複製本次起卦資料、經文和提問範本"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3V15H5"/></svg><span aria-live="polite">複製給 AI</span></button>`
+  const noteButton=`<button class="btn light note-btn" onclick="editNote('${base.slice(6)}')">儲存卦記</button>`
   const result=view?back:`<span>${methods[method]} · 由下往上　${throws.join(' ')}</span>${restartButton}`
   main.innerHTML=`<section class="section wrap">${title(view?(moving.length&&view===next?'變卦詳解':'卦象詳解'):'起卦結果')}
-  <div class="result">${result}${copyButton}</div>
+  <div class="result">${result}${copyButton}${noteButton}</div>
   ${!view&&!moving.length?'<p class="hint">六爻皆靜，卦象不變。</p>':''}
   ${detail(view||origin,view?[]:moving,base,view?null:next)}
-  <div class="result end-actions">${view?back:''}${copyButton}${restartButton}</div>
+  <div class="result end-actions">${view?back:''}${noteButton}${copyButton}${restartButton}</div>
   <dialog id="copyFallback"><p>瀏覽器無法自動複製，請複製下方已選取的文字。</p><textarea readonly aria-label="起卦資料與 AI 提問"></textarea><form method="dialog"><button class="btn">關閉</button></form></dialog></section>`
   const prompt=aiPrompt(origin,next,moving)
   main.querySelectorAll('.copy-ai').forEach(btn=>btn.onclick=()=>copyReading(btn,prompt))
   return
  }
  main.innerHTML=`<section class="section wrap">${title('靜心起卦')}
- <div class="methods">${Object.keys(methods).map(k=>`<button aria-pressed="${method===k}" ${n?'disabled':''} onclick="method='${k}';cast()">${ritual(k)}<span>${methods[k]}<small>${k==='y'?'快速模擬 · 1 ∶ 5 ∶ 7 ∶ 3':'擲三枚錢 · 1 ∶ 3 ∶ 3 ∶ 1'}</small></span></button>`).join('')}</div>
+ <div class="methods">${['y','c'].map(k=>`<button aria-pressed="${method===k}" ${n?'disabled':''} onclick="method='${k}';cast()">${ritual(k)}<span>${methods[k]}<small>${k==='y'?'快速模擬 · 1 ∶ 5 ∶ 7 ∶ 3':'擲三枚錢 · 1 ∶ 3 ∶ 3 ∶ 1'}</small></span></button>`).join('')}</div>
  <p class="hint">${n?'起卦中，重新開始即可切換方法。':'選擇起卦方式，默想問題，由下往上起六爻。'}</p>
+ ${!n?'<div class="manual-link"><a class="more" href="#cast/manual">已有六爻數字？手動輸入 →</a></div>':''}
  <div class="casting">
  ${order.map(j=>`<div class="throw ${j>=n?'blank':''} ${j===n-1?'fresh':''}"><span>${'初二三四五上'[j]}爻</span>${bar(j>=n||throws[j]%2,moving.includes(j))}<small>${j>=n?'待起':throws[j]+' '+['老陰','少陽','少陰','老陽'][throws[j]-6]}</small></div>`).join('')}
  <button class="btn" onclick="toss()">${icon('cast')}起第${'一二三四五六'[n]}爻</button><button class="again" onclick="restart()">重新開始</button></div>
@@ -167,6 +173,7 @@ function cast(snapshot='',target=''){
 }
 function restart(){
  throws=[]
+ if(method==='m'){method='y';location.hash='cast/manual';return}
  if(location.hash!=='#cast')location.hash='cast'
  else {cast();scrollTo(0,0)}
 }
@@ -176,36 +183,20 @@ function toss(){
  if(throws.length===6)location.hash='cast/'+method+throws.join('')
  else cast()
 }
-function learn(){return `<section class="section wrap">${title('易經入門')}<div class="reading">
- <h4>一　從陰陽開始</h4><p>《易經》以卦象和文字記錄人如何面對變化。《周易》的經文中，卦辭講整體情境，爻辭則把眼光拉近，描述不同位置上的處境。</p>
- <p>一條橫線叫作「爻」（ㄧㄠˊ）。連續的陽爻 ⚊ 以九表示，中斷的陰爻 ⚋ 以六表示。讀卦從最下方開始，依序是初、二、三、四、五、上。</p>
- <h4>二　三爻成八卦</h4>
- <p>每一爻有陰、陽兩種選擇，三爻就有八種組合。跟著〈八卦取象歌〉兩兩對照，先數線段，再看碗口，接著看中間，最後看上下。</p>
- <div class="grid eight">${[
-  [7,'三連','三條陽爻都不斷'],
-  [0,'六斷','三條陰爻分成六段'],
-  [1,'仰盂','底部連，碗口朝上'],
-  [4,'覆碗','頂部連，碗口朝下'],
-  [5,'中虛','上下連，中間斷'],
-  [2,'中滿','上下斷，中間連'],
-  [3,'上缺','只有最上爻斷開'],
-  [6,'下斷','只有最下爻斷開']
- ].map(([t,verse,hint])=>`<a class="tile" href="#lab" onclick="code=${t*9};historyCodes=[]"><small>${trig[t][0]}為${trig[t][1]} · ${trig[t][2]}</small>${figure(t,3)}<strong>${trig[t][0]}${verse}</strong><span>${hint}</span></a>`).join('')}</div>
- <p>試著看「離中虛」和「坎中滿」。「虛」指中間那條爻有空隙，「滿」指中間那條爻完整相連。點選任一卦，看看它上下相疊的模樣。</p>
- <small>口訣出自<a class="more" href="https://zh.wikisource.org/zh-hant/周易本義_(四庫全書本)/卦歌" target="_blank" rel="noopener">《周易本義》卦歌 ↗</a>，原文「盌」今寫作「碗」。</small>
- <h4>三　重卦與變爻</h4><p>下三爻是下卦，上三爻是上卦。上下各有八種選擇，合起來便有六十四卦。例如下乾上坤，先念上面的地，再念下面的天，就是地天泰。</p>
- <p>試著把乾為天最下方的初九改成陰爻。下卦就從乾變成巽，上卦仍是乾，於是得到天風姤。改變前稱本卦，改變後稱變卦。</p>
- <a href="#lab" class="btn" onclick="code=63;historyCodes=[]">動手試一試 →</a><h4>四　六十四卦背誦口訣</h4><p>〈上下經卦名次序歌〉依照文王卦序編排。每句七字，先背上經，再從咸、恆開始背下經。</p>${chant()}${lesson()}</div></section>`}
 function route(){
  const [page,id,target]=location.hash.slice(1).split('/')
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(page==='read'?'list':page||'home')))
- if(page==='cast')cast(id,target)
- else if(page==='learn')main.innerHTML=learn()
+ if(page==='journal')journal()
+ else if(page==='cast'&&id==='manual')manual()
+ else if(page==='cast')cast(id,target)
+ else if(page==='learn')main.innerHTML=learn(id)
  else if(page==='list')browse(id)
  else if(page==='saved')library(true)
  else if(page==='read'&&book[id-1])main.innerHTML=`<section class="section wrap">${detail(book[id-1])}</section>`
  else if(page==='about')main.innerHTML=`<section class="section wrap">${title('經文與導讀')}<div class="reading"><p>卦辭、爻辭採自維基文庫《周易》，經 <a href="https://github.com/toastedqu/meihua/blob/main/app/data/classics.json">meihua 公版經文資料</a>整理與繁體轉換。不同版本的用字、標點可能有別，各卦附原文連結。</p><p>本站撰寫的白話導讀提供一種閱讀角度。起卦使用隨機模擬，供學習與自我反思。收藏保存在目前瀏覽器。</p><p>字型採用 Ma Shan Zheng 與 Noto Serif TC，依 SIL OFL 1.1 授權使用。</p></div></section>`
- else{main.innerHTML=(page==='lab'?'':hero())+lab();experiment()}
+ else{
+  if(page==='lab'&&/^\d{1,2}$/.test(id)&&Number(id)<64){code=Number(id);historyCodes=[]}
+  main.innerHTML=(page==='lab'?'':hero())+lab();experiment()}
  scrollTo(0,0)
 }
 window.onhashchange=route

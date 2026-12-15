@@ -1,5 +1,5 @@
 @font-face{font-family:Brush;src:url(mashanzheng.woff2)}
-@font-face{font-family:Song;src:url(notoseriftc.woff2);font-weight:100 900}
+@font-face{font-family:Song;src:url(notoseriftc.woff2?v=8c92bb4);font-weight:100 900}
 :root{--ink:#192f2b;--jade:#194e47;--red:#ad422b;--line:#dcd3bf;--gold:#9c7744;--paper:#faf7ef;--muted:#65695e}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Song,"PMingLiU",serif}
@@ -276,4 +276,78 @@ a.side .priority{left:calc(100% + 8px)}
 .result:has(.copy-ai){flex-direction:row;gap:10px}
 .result:has(.copy-ai)>span,.end-actions .more{flex-basis:100%;text-align:center;justify-content:center}
 .result .btn.copy-ai,.result .btn.recast{padding:10px;font-size:14px;letter-spacing:0}
+}
+.personal,.note-actions,.syllabus a,.position-list>div{display:flex;align-items:center}
+.personal{gap:18px;font-size:15px}
+.personal a:first-child{border-right:1px solid var(--line);padding-right:18px}
+.syllabus{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:16px}
+.syllabus a,.related a,.position-list{border:1px solid var(--line);background:#fffdf7c9;border-radius:8px}
+.syllabus a{padding:22px;gap:20px}
+.syllabus .figure{margin:0}
+.syllabus strong,.syllabus div span,.related small{display:block}
+.syllabus strong{font-size:20px;margin:5px 0}
+.syllabus div span,.related small,.study p{color:var(--muted);font:14px/1.7 "Microsoft JhengHei",sans-serif}
+.syllabus svg{margin-left:auto;color:var(--gold)}
+.syllabus a:hover,.related a:hover{border-color:var(--gold);transform:translateY(-2px)}
+.course{max-width:830px}
+.course>.between,.study a:not(.related a){color:var(--jade)}
+.course h2{margin-top:28px}
+.pager{padding-top:22px;border-top:1px solid var(--line)}
+.study{max-width:1040px;margin:auto}
+.related{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.related a{text-align:center;padding:18px 12px;display:grid;align-content:start}
+.related small{margin-top:8px}
+.related .figure{margin:17px auto}
+.position-list{padding:8px 0}
+.position-list>div{justify-content:space-evenly;padding:9px 0}
+.position-list span{width:110px}
+.position-list>div:nth-child(3){border-bottom:1px solid var(--line)}
+.position-list>div:nth-child(3n+2){background:#ede8da80}
+.manual-link{text-align:center}
+.manual{padding:18px 6%}
+.manual input{width:100%;letter-spacing:4px;text-align:center;margin:10px 0}
+.manual .samples{align-items:center;margin:6px 0}
+.manual .samples button{padding:4px 0;line-height:1.45}
+.manual .btn{margin:12px 0}
+.note-actions{justify-content:center;flex-wrap:wrap;gap:16px;color:var(--jade)}
+.note-actions input[hidden]{display:none}
+.note-actions button:disabled{opacity:.5;cursor:default}
+.entry p{white-space:pre-wrap;overflow-wrap:anywhere}
+.entry .note-actions{justify-content:flex-start;margin-top:20px}
+.entry button:last-child{margin-left:auto;color:var(--red)}
+.entry h4{margin-top:12px;font-size:20px}
+.note-dialog{width:min(94vw,540px);max-height:90dvh;padding:22px;background:var(--paper);border:1px solid var(--line);border-radius:10px;color:var(--ink)}
+.note-dialog::backdrop{background:#162c28aa}
+.note-dialog h4{margin:0}
+.note-dialog label{display:block;margin:10px 0}
+.note-dialog select,.note-dialog textarea{padding:8px;border:1px solid var(--line);border-radius:5px;font:16px/1.45 "Microsoft JhengHei",sans-serif}
+.note-dialog select{margin-left:14px}
+.note-dialog textarea{display:block;width:100%;resize:vertical}
+.note-dialog .btn{display:block;margin:12px auto 0}
+.result .note-btn{font-size:15px;padding:9px 16px}
+@media(max-width:1140px){nav{gap:18px;letter-spacing:0}.personal{gap:10px}.personal a:first-child{padding-right:10px}}
+@media(min-width:761px) and (max-width:950px){nav{gap:12px;font-size:14px}.personal,.saved{font-size:13px}.logo{font-size:28px}.logo svg{width:30px}.saved svg{display:none}}
+@media(max-width:760px){
+.related{grid-template-columns:1fr 1fr}
+.position-list>div{font-size:13px}
+.position-list span{width:72px}
+.position-list .bar{width:22vw;height:9px}
+.course h2{font-size:22px;letter-spacing:1px}
+.course h2:before,.course h2:after{width:23px}
+.syllabus a{padding:16px;gap:14px}
+.syllabus strong{font-size:17px}
+.syllabus .bar{width:46px}
+.personal,.saved{font-size:14px}
+}
+@media(max-width:540px){
+.result:has(.note-btn){gap:6px}
+.result .btn.note-btn,.result .btn.recast,.result .btn.copy-ai{font-size:14px;padding:10px 8px;gap:4px;letter-spacing:0}
+.result .btn svg{width:16px}
+.result .more{flex-basis:100%;justify-content:center}
+}
+@media(max-width:360px){.result .btn svg{display:none}}
+
+.study-link{margin-top:20px}
+@media(prefers-reduced-motion:no-preference){
+.related .figure{animation:ink .35s ease-out}
 }
