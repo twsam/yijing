@@ -162,8 +162,8 @@ function cast(snapshot='',target=''){
   <div class="result end-actions">${view?back:''}${noteButton}${copyButton}${restartButton}</div>
   <dialog id="copyFallback"><p>瀏覽器無法自動複製，請複製下方已選取的文字。</p><textarea readonly aria-label="起卦資料與 AI 提問"></textarea><form method="dialog"><button class="btn">關閉</button></form></dialog></section>`
   if(extra&&!view)bindSigns(extra.r.body,snapshot)
-  const prompt=aiPrompt(origin,next,moving)+furtherPrompt(extra)+(castStamp(snapshot)?'\n台灣時間　'+castStamp(snapshot):'')
-  main.querySelectorAll('.copy-ai').forEach(btn=>btn.onclick=()=>copyReading(btn,prompt))
+  const prompt=extra?null:aiPrompt(origin,next,moving)+(castStamp(snapshot)?'\n台灣時間　'+castStamp(snapshot):'')
+  main.querySelectorAll('.copy-ai').forEach(btn=>btn.onclick=()=>extra?choosePlumCopy(btn,extra):copyReading(btn,prompt))
   return
  }
  main.innerHTML=`<section class="section wrap">${title('靜心起卦')}

@@ -1,5 +1,5 @@
 @font-face{font-family:Brush;src:url(mashanzheng.woff2)}
-@font-face{font-family:Song;src:url(notoseriftc.woff2?v=33d59ce);font-weight:100 900}
+@font-face{font-family:Song;src:url(notoseriftc.woff2?v=57a1538);font-weight:100 900}
 :root{--ink:#192f2b;--jade:#194e47;--red:#ad422b;--line:#dcd3bf;--gold:#9c7744;--paper:#faf7ef;--muted:#65695e}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Song,"PMingLiU",serif}
@@ -466,3 +466,22 @@ a.side .priority{left:calc(100% + 8px)}
 .day-list span{font-size:14px;padding:8px 2px}
 .day-list b{display:block}
 }
+.copy-settings{width:min(94vw,540px);max-height:90dvh;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:10px;padding:0}
+.copy-settings::backdrop{background:#152c28aa}
+.copy-settings form{padding:20px clamp(16px,4vw,28px) 0}
+.copy-settings h4{margin:0}
+.copy-settings p{margin:6px 0 14px;color:var(--muted);font-size:14px}
+.copy-settings fieldset{border:1px solid var(--line);border-radius:6px;padding:4px 14px 10px;background:#fffcf5}
+.copy-settings legend{font-size:14px;color:#825e30;letter-spacing:1px}
+.copy-settings fieldset label{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:39px}
+.copy-settings input[type=checkbox]{width:19px;height:19px;padding:0;margin:0;accent-color:var(--jade);cursor:pointer}
+.copy-settings label:has(:disabled){color:var(--muted);cursor:default}
+.copy-settings small{display:block;color:#705c3a;font:14px/1.6 "Microsoft JhengHei",sans-serif;margin:8px 0}
+.copy-settings .ask{display:block;margin-top:12px}
+.copy-settings textarea,.copy-settings select{display:block;width:100%;resize:vertical;padding:10px;font:16px/1.5 "Microsoft JhengHei",sans-serif;background:#fffdf8;border:1px solid var(--line);border-radius:5px;margin:5px 0;color:var(--ink)}
+.copy-settings [hidden]{display:none}
+.copy-settings summary{color:var(--jade);padding:6px 0;cursor:pointer}
+.sign-selection div{white-space:pre-wrap;overflow-wrap:anywhere;max-height:140px;overflow:auto;background:#efe9d8;padding:12px;font:15px/1.7 "Microsoft JhengHei",sans-serif}
+.copy-actions{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:12px 0;background:var(--paper);color:var(--red)}
+.copy-actions button:disabled{opacity:.5;cursor:default}
+@media(max-width:540px){.copy-settings{max-height:94dvh}}

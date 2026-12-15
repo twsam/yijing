@@ -34,7 +34,7 @@ function editNote(castId,id,question=''){
  <p>${castNames(castId)}　·　${castId.slice(1,7)}　${castStamp(castId)}</p>
  <label>分類<select name="category">${categories.map(c=>`<option>${c}</option>`).join('')}</select></label>
  ${Object.entries(labels).map(([k,label])=>`<label>${label}<textarea name="${k}" rows="${k==='question'?2:3}" placeholder="選填"></textarea></label>`).join('')}
- <small>只存於這個瀏覽器。分享卦象網址或複製給 AI 時不含這些筆記。</small>
+ <small>只存於這個瀏覽器。分享網址不含筆記。只有外應可在「複製給 AI」中自行勾選。</small>
  <button type="submit" class="btn">儲存卦記</button></form>`
  document.body.append(dialog)
  const form=dialog.querySelector('form')

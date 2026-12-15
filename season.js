@@ -23,7 +23,7 @@ function signPanel(body,id){
  return `<label>當時實際觀察到什麼？（選填）<textarea id="event-note" rows="2" maxlength="2000" placeholder="例如：討論合作時，窗外突然下雨。"></textarea></label>
  <label>你認為較接近哪個卦象？<select id="event-choice"><option value="">未取象，僅記錄</option>${signs.map((desc,i)=>`<option value="${i}">${trig[i][0]} · ${desc}</option>`).join('')}</select></label>
  <div id="event-reading" aria-live="polite"></div>
- ${id?'<button type="button" class="more" id="save-event">連同外應儲存卦記</button><p>按下儲存並在卦記中確認後才會保留。網址和「複製給 AI」不含外應。</p>':'<small>教學試填，不會保存。</small>'}`
+ ${id?'<button type="button" class="more" id="save-event">連同外應儲存卦記</button><p>按下儲存並在卦記中確認後才會保留。分享網址不含外應。「複製給 AI」需自行勾選才會帶入外應。</p>':'<small>教學試填，不會保存。</small>'}`
 }
 function bindSigns(body,id=''){
  const note=$('#event-note'),select=$('#event-choice')
@@ -93,11 +93,6 @@ function furtherPanel(d){
  ${section(10,'時令旺衰',`${monthQi[month-1]}當令 · 體${strength(month,elements[r.body])}、用${strength(month,elements[r.use])}`,seasonal(month,r))}
  ${section(11,'外應','記錄當時的見聞',signPanel(r.body,id))}
  ${section(12,'應期','對照干支日',`<div class="timing">${timePanel(date,r.body,r.changed)}</div>`)}</div>`
-}
-function furtherPrompt(d){
- if(!d)return ''
- const {r,month,date}=d
- return `\n【時令與應期練習】農曆 ${month} 月，按月數簡化，${monthQi[month-1]}當令。體${strength(month,elements[r.body])}，用${strength(month,elements[r.use])}。起卦日為${dayPillar(date).name}日。請說明卦氣取時的思路與限制，勿指定必然應驗日期。沒有提供外應，請勿推測當時的見聞。`
 }
 function furtherLesson(n){
  const ref=`<p><a class="more" href="https://zh.wikisource.org/zh-hant/梅花易數/卷二" target="_blank" rel="noopener">對照《梅花易數》卷二 ↗</a></p>`

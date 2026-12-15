@@ -19,7 +19,7 @@
 
 - [易經學堂](https://twsam.github.io/yijing/#learn) 的十二章可直接用 #learn/1 到 #learn/8 打開。
 - [手動輸入](https://twsam.github.io/yijing/#cast/manual) 接受由初爻到上爻的六個數字，可逐爻選擇或一次貼上。
-- 結果頁選「儲存卦記」才會寫入本機。筆記不隨網址或 AI 提問分享。JSON 備份為明文，請自行保管。匯入時同一筆 ID 以現存資料為準。
+- 結果頁選「儲存卦記」才會寫入本機。筆記不隨網址分享。梅花易數可在「複製給 AI」自行勾選一筆外應，其他卦記欄位一律不自動帶入。JSON 備份為明文，請自行保管。匯入時同一筆 ID 以現存資料為準。
 - 卦象與爻位教學可參考[卦理基礎](https://sctc.amtbtn.org/resource/doc/f63fec52538b45.pdf#page=7)。
 
 ## 每日一卦與章節測驗
