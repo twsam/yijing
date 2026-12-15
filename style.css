@@ -1,5 +1,5 @@
 @font-face{font-family:Brush;src:url(mashanzheng.woff2)}
-@font-face{font-family:Song;src:url(notoseriftc.woff2?v=57a1538);font-weight:100 900}
+@font-face{font-family:Song;src:url(notoseriftc.woff2?v=b3491b9);font-weight:100 900}
 :root{--ink:#192f2b;--jade:#194e47;--red:#ad422b;--line:#dcd3bf;--gold:#9c7744;--paper:#faf7ef;--muted:#65695e}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Song,"PMingLiU",serif}

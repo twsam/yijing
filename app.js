@@ -152,17 +152,19 @@ function cast(snapshot='',target=''){
   const back=`<a class="more" href="${base}">← 返回本卦・${origin.name}</a>`
   const restartButton=`<button class="btn recast" onclick="restart()">${icon('reset')}重新起卦</button>`
   const copyButton=`<button class="btn light copy-ai" title="複製本次起卦資料、經文和提問範本"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3V15H5"/></svg><span aria-live="polite">複製給 AI</span></button>`
+  const shareButton=`<button class="btn light share-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2M7 7L12 2L17 7M5 10H3V22H21V10H19"/></svg>分享卦象</button>`
   const noteButton=`<button class="btn light note-btn" onclick="editNote('${base.slice(6)}')">儲存卦記</button>`
   const result=view?back:`<span>${methods[method]}${method==='s'?' · '+castStamp(snapshot):''} · 由下往上　${throws.join(' ')}</span>${restartButton}`
   main.innerHTML=`<section class="section wrap">${title(view?(moving.length&&view===next?'變卦詳解':'卦象詳解'):'起卦結果')}
-  <div class="result">${result}${copyButton}${noteButton}</div>
+  <div class="result">${result}${copyButton}${noteButton}${shareButton}</div>
   ${!view&&method==='p'?plumInfo(snapshot):''}
   ${!view&&!moving.length?'<p class="hint">六爻皆靜，卦象不變。</p>':''}
   ${detail(view||origin,view?[]:moving,base,view?null:next,method==='p',extra)}
-  <div class="result end-actions">${view?back:''}${noteButton}${copyButton}${restartButton}</div>
+  <div class="result end-actions">${view?back:''}${noteButton}${shareButton}${copyButton}${restartButton}</div>
   <dialog id="copyFallback"><p>瀏覽器無法自動複製，請複製下方已選取的文字。</p><textarea readonly aria-label="起卦資料與 AI 提問"></textarea><form method="dialog"><button class="btn">關閉</button></form></dialog></section>`
   if(extra&&!view)bindSigns(extra.r.body,snapshot)
   const prompt=extra?null:aiPrompt(origin,next,moving)+(castStamp(snapshot)?'\n台灣時間　'+castStamp(snapshot):'')
+  main.querySelectorAll('.share-open').forEach(btn=>btn.onclick=()=>shareCard(origin,next,moving))
   main.querySelectorAll('.copy-ai').forEach(btn=>btn.onclick=()=>extra?choosePlumCopy(btn,extra):copyReading(btn,prompt))
   return
  }
@@ -190,10 +192,12 @@ function toss(){
  else cast()
 }
 function route(){
+ $('.share-dialog')?.close()
  const [page,id,target]=location.hash.slice(1).split('/')
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(page==='read'?'list':page==='quiz'?'learn':page||'home')))
  if(page==='quiz')startChapter(Number(id))
  else if(page==='daily')dailyPage()
+ else if(page==='me'){main.innerHTML=settingsPage();setupPreferences()}
  else if(page==='journal')journal()
  else if(page==='cast'&&id==='plum')plumPage()
  else if(page==='cast'&&id==='manual')manual()
@@ -208,8 +212,3 @@ function route(){
   main.innerHTML=(page==='lab'?'':hero()+dailyView())+lab();experiment()}
  scrollTo(0,0)
 }
-window.onhashchange=route
-route()
-
-
-

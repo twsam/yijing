@@ -1,0 +1,57 @@
+[hidden]{display:none!important}
+.dock,.lab-short{display:none}
+.app-label,.pref-line{display:flex;align-items:center;gap:14px}
+.app-label img{border-radius:12px}
+.pref-line{justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.course .pref-line select{width:48%;color:var(--ink)}
+.result .share-open{font-size:15px;padding:9px 16px}
+.share-dialog{text-align:center;max-height:92dvh}
+.share-dialog h4{margin:0}
+.share-dialog p,.share-dialog small{font-size:14px;color:var(--muted)}
+.share-dialog small{display:block;margin-top:10px}
+.image-box img{display:block;max-height:53dvh;max-width:100%;margin:auto;box-shadow:0 3px 16px #0002}
+.share-dialog .btn{font-size:15px;letter-spacing:0;padding:10px 14px}
+#upgrade{position:fixed;z-index:9;bottom:22px;right:4%;width:min(92%,440px);background:var(--paper);border:1px solid var(--gold);border-radius:10px;box-shadow:0 4px 24px #0003;display:flex;align-items:center;gap:10px;padding:12px;font-size:15px}
+#upgrade button{flex:none;padding:10px;color:var(--jade)}
+#upgrade button:last-child{background:var(--jade);color:var(--paper);border-radius:6px}
+.reading p,article p,.row p,.entry p,.choices button,.guide p{font-size:calc(16px * var(--read-size))}
+.reading blockquote,.row,.citation,.quiz-card h4{font-size:calc(19px * var(--read-size))}
+.night{color-scheme:dark;--paper:#132321;--ink:#f4ecdc;--jade:#8bd2bc;--gold:#e2bb7f;--line:#405851;--red:#ff9378;--muted:#bdc9c3}
+.night .hero{background-color:#385450;background-blend-mode:multiply,soft-light;color:var(--ink);--ink:#fff5dd;--gold:#e7c38a}
+.night .hero h1{color:var(--ink)}
+.night .hero .eyebrow{color:var(--gold)}
+.night .hero .light{background:#142d28a6;border-color:#e7c38a}
+.night .hero .btn:not(.light){background:#e7c38a;color:#132321}
+.night :is(.matrix button:hover,.poem button:hover,.pair button:hover b){background:#35544e}
+.night :is(.panel,.tile,.casting,input,.methods button,.pair,.peek,.poem>div,.matrix td,.syllabus a,.related a,.position-list,.quiz-card,.extras a,.roles>div,.phase,#plum-book,#event-note,.extra-study select,.course select,.copy-settings fieldset,.copy-settings textarea,.copy-settings select),
+.night .btn.light:not(.hero *):not(:hover){background:#1b332f}
+.night :is(blockquote,.methods button[aria-pressed=true],a.side,.matrix th,.guide,.today>a,.plum-form output,.element-strip,#event-reading,.day-list span,.sign-selection div,.blank .bar){background:#28453f}
+.night :is(.choices .wrong,.activeLine){background:#502e26}
+.night :is(article p,.reading p,.row p,footer,.switch span,.throw span,.peek p,.poem span,.ranks span){color:var(--muted)}
+.night :is(.switch small,.throw small,.group,.eight .tile small,.methods small,.poem h4,.priority,.citation small,.today small,.quiz-row small,.extras small,.plum-info small,.extra-study summary span,.extension small,.timing small,#season-demo small,.copy-settings legend,.copy-settings small){color:var(--gold)}
+.night :is(.btn:not(.light):not(.hero *),.matrix button[aria-pressed=true],.poem button[aria-pressed=true],.samples button[aria-pressed=true],.choices button:not(:disabled):hover,.choices .right){background:#246356;color:#fffbed}
+@media(min-width:761px) and (max-width:1040px){
+ .top{width:96%}
+ .personal .saved{display:none}
+}
+@media(max-width:760px){
+ html{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+ .top{height:62px;padding:0}
+ header nav,.personal .saved,.personal a:first-child{display:none}
+ .lab-short{display:block}
+ .personal{gap:14px;font-size:13px}
+ .personal a{padding:10px 0}
+ .dock{display:flex;position:fixed;inset:auto 0 0;z-index:6;padding:0 0 env(safe-area-inset-bottom);background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -4px 20px #1323210a}
+ .dock a{flex:1;height:64px;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:4px;font-size:13px;color:var(--muted);padding-bottom:6px}
+ .dock svg{width:22px;height:22px}
+ .dock [aria-current]{color:var(--red)}
+ .dock img{width:46px;border-radius:50%;box-shadow:0 0 0 4px var(--paper),0 0 0 5px var(--line)}
+ .dock [aria-current] img{outline:2px solid var(--gold)}
+ #upgrade{bottom:calc(88px + env(safe-area-inset-bottom))}
+ .result:has(.copy-ai){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .result>span,.result>.more{grid-column:1/-1;justify-content:center;text-align:center}
+ .result .btn.share-open{font-size:14px;padding:10px 8px;gap:4px;letter-spacing:0}
+ .result .btn{min-height:46px}
+}
+@media(max-width:760px){.night .hero{background-image:linear-gradient(#385450 43%,transparent 68%),url(landscape.png);background-blend-mode:normal,soft-light}}
