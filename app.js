@@ -97,6 +97,7 @@ function ritual(mode){
  return `<span aria-hidden="true" class="ritual ${mode}">${symbols}</span>`
 }
 function cast(snapshot='',target=''){
+ if(!snapshot && throws.length===6) throws=[]
  if(/^[yc][6789]{6}$/.test(snapshot)){
   method=snapshot[0]
   throws=Array.from(snapshot.slice(1),Number)
@@ -109,11 +110,13 @@ function cast(snapshot='',target=''){
   const origin=find(code),next=find(moving.reduce((a,j)=>a^(1<<j),code))
   const view=book.find(b=>String(b.n)===target)
   const back=`<a class="more" href="${base}">← 返回本卦・${origin.name}</a>`
-  const result=view?back:`${methods[method]} · 由下往上　${throws.join(' ')}<button class="small" onclick="restart()">重新起卦</button>`
+  const restartButton=`<button class="btn recast" onclick="restart()">${icon('reset')}重新起卦</button>`
+  const result=view?back:`<span>${methods[method]} · 由下往上　${throws.join(' ')}</span>${restartButton}`
   main.innerHTML=`<section class="section wrap">${title(view?(moving.length&&view===next?'變卦詳解':'卦象詳解'):'起卦結果')}
   <div class="result">${result}</div>
   ${!view&&!moving.length?'<p class="hint">六爻皆靜，卦象不變。</p>':''}
-  ${detail(view||origin,view?[]:moving,base,view?null:next)}${view?`<center>${back}</center>`:''}</section>`
+  ${detail(view||origin,view?[]:moving,base,view?null:next)}
+  <div class="result end-actions">${view?back:''}${restartButton}</div></section>`
   return
  }
  main.innerHTML=`<section class="section wrap">${title('靜心起卦')}
