@@ -36,7 +36,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await inputs.count(),count)
   assert(await p.isDisabled('.plum-form .btn'))
   await p.click('#random-report')
-  assert(await inputs.evaluateAll(xs=>xs.every(x=>Number.isInteger(+x.value)&&+x.value>=1&&+x.value<=99)))
+  assert(await inputs.evaluateAll(xs=>xs.every(x=>Number.isInteger(+x.value)&&+x.value>=1&&+x.value<=96)))
   assert.equal(await first.getAttribute('maxlength'),'2')
   for(const bad of ['0','00','-1','01','x','']){
    await first.fill(bad)
@@ -62,6 +62,46 @@ const server=http.createServer((req,res)=>{
  assert((await p.innerText('.reading')).includes('火澤睽'))
  await go('me')
  await p.waitForSelector('#birth-hour')
+
+ await go('learn/9')
+ await p.waitForSelector('#plum-book')
+ await go('learn/13')
+ await p.waitForSelector('a[href="#cast/plum"]')
+ assert((await p.innerText('.reading')).includes('1～96'))
+ await go('learn/14')
+ await p.waitForSelector('#prob-run')
+ for(const [mode,possible] of [['t',384],['d',192],['a',24]]){
+  await p.selectOption('#prob-mode',mode)
+  const sets=await p.evaluate(kind=>[96,99].map(limit=>{
+   const sample=probabilitySample(kind,limit)
+   return {
+    total:sample.total, sum:sample.counts.reduce((a,b)=>a+b),
+    dist:[...new Set(sample.counts)].filter(Boolean),
+    possible:sample.counts.filter(Boolean).length,
+    upper:probabilityRows(sample,'upper'),line:probabilityRows(sample,'line')
+   }
+  }),mode)
+  assert(sets.every(s=>s.sum===s.total&&s.possible===possible))
+  assert.equal(sets[0].dist.length,1)
+  if(mode==='t'){
+   assert.deepEqual(sets[1].upper.map(x=>x/99**2),[13,13,13,12,12,12,12,12])
+   assert.deepEqual(sets[1].line.map(x=>x/99**2),[17,17,17,16,16,16])
+  }
+  await p.click('#prob-run')
+  for(const [view,rows] of [['upper',8],['lower',8],['hex',64],['line',6],['joint',6]]){
+   await p.selectOption('#prob-view',view)
+   assert.equal(await p.locator('#prob-chart tbody tr').count(),rows)
+   const sums=await p.evaluate(()=>[2,3].map(j=>Array.from(document.querySelectorAll('#prob-chart td:nth-child('+j+') small'),x=>Number(x.textContent.replace(/\D/g,''))).reduce((a,b)=>a+b,0)))
+   if(view!=='joint')assert.deepEqual(sums,[10000,10000])
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  }
+  await p.selectOption('#prob-hex','0')
+  await p.click('#prob-run')
+  assert((await p.innerText('#prob-status')).includes('第 2 輪'))
+ }
+ await p.click('.practice-link .btn')
+ await p.waitForSelector('.choices')
+ assert.equal(await p.evaluate(()=>bank(14).length),6)
 
  let saved
  for(const [k,inputs,up,low,line] of [['u',[],2,6,6],['d',['10','15'],2,7,5],['t',['10','15','12'],2,7,6],['w',['今日宜出行？'],2,3,3],['a',['2'],2,8,2]]){
@@ -99,7 +139,7 @@ const server=http.createServer((req,res)=>{
  assert.equal(await p.evaluate(()=>bank(13).length),7)
  for(const width of [320,390,1280]){
  await p.setViewportSize({width,height:844})
- for(const hash of ['me','learn/13','quiz/13','cast/plum']){
+ for(const hash of ['me','learn/13','quiz/13','learn/14','quiz/14','cast/plum']){
  await go(hash);await p.waitForTimeout(120)
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),hash+' overflow '+width)
  }}

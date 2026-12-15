@@ -202,7 +202,7 @@ function route(){
  else if(page==='cast'&&id==='plum')plumPage()
  else if(page==='cast'&&id==='manual')manual()
  else if(page==='cast')cast(id,target)
- else if(page==='learn'){main.innerHTML=learn(id);if($('#plum-book'))$('#plum-book').onchange=updatePlumDemo;if(id==='11')bindSigns(7)}
+ else if(page==='learn'){main.innerHTML=learn(id);if($('#plum-book'))$('#plum-book').onchange=updatePlumDemo;if(id==='11')bindSigns(7);if($('#prob-mode'))bindProbability()}
  else if(page==='list')browse(id)
  else if(page==='saved')library(true)
  else if(page==='read'&&book[id-1])main.innerHTML=`<section class="section wrap">${detail(book[id-1])}</section>`

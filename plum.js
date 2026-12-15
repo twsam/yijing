@@ -94,6 +94,14 @@ function plumInfo(id){
  <p>上卦 ${upper}（${trig[plumNumbers[upper-1]][0]}） · 下卦 ${lower}（${trig[plumNumbers[lower-1]][0]}） · 第 ${line} 爻動</p>
  <small>卦除以八，爻除以六，餘零取除數。${kind!=='u'||personal?'依已記錄的六爻還原，私人輸入不隨結果保存。':''}</small></details>`
 }
+function randomReport(limit=96){
+ return 1+Math.floor(Math.random()*limit)
+}
+function reportValues(kind,[a,b,c],d){
+ if(kind==='d')return [a,b,a+b+d.hour]
+ if(kind==='t')return [a,b,c]
+ if(kind==='a')return [d.sum,d.total+a,d.total+a]
+}
 function plumPage(){
  const saved=birthHour()
  main.innerHTML=`<section class="section wrap course">${title('梅花易數')}
@@ -102,8 +110,9 @@ function plumPage(){
  <div class="plum-tabs">${Object.entries(plumModes).map(([k,[name]])=>`<button type="button" data-mode="${k}">${name}</button>`).join('')}</div>
  <p id="rule"></p>
  <div id="report-tools" hidden>
- <div class="between"><strong>報數 · 1～99</strong><button id="random-report" type="button">${icon('random')}隨機取數</button></div>
+ <div class="between"><strong>手動 1～99</strong><button id="random-report" type="button">${icon('random')}隨機取數</button></div>
  <small>靜心片刻，憑第一直覺輸入數字，不必刻意計算。</small>
+ <small>隨機範圍 1～96　<a class="more" href="#learn/14">為什麼？ →</a></small>
  </div>
  <div id="numbers"></div><small id="report-error" role="status"></small>
  <div class="between"><strong>起卦時間</strong><button type="button" class="more">使用現在時間</button></div>
@@ -137,8 +146,8 @@ function plumPage(){
    $('#formula').textContent=!d?'':kind==='w'?`已計 ${count} 字，請輸入至少兩個漢字。`:'請填完報數欄位，或點「隨機取數」。'
    return
   }
-  const [a,b,c]=nums
-  const [up,down,motion]=({u:[d.sum,d.total,d.total],d:[a,b,a+b+d.hour],t:[a,b,c],w:[Math.floor(count/2),Math.ceil(count/2),count+d.hour],a:[d.sum,d.total+a,d.total+a]})[kind]
+  const [up,down,motion]=kind==='u'?[d.sum,d.total,d.total]:kind==='w'?
+   [Math.floor(count/2),Math.ceil(count/2),count+d.hour]:reportValues(kind,nums,d)
   $('#formula').textContent=(kind==='w'?`共 ${count} 字 · `:'')+`上卦取 ${up}，下卦取 ${down}，動爻取 ${motion}${birth?' ＋ 出生時支數':''}。`
   return plumResult(d,up,down,motion,kind,birth)
  }
@@ -158,7 +167,7 @@ function plumPage(){
  }
  for(const btn of form.querySelectorAll('[data-mode]'))btn.onclick=()=>select(btn.dataset.mode)
  $('#random-report').onclick=()=>{
-  for(const field of form.querySelectorAll('#numbers input'))field.value=String(1+Math.floor(Math.random()*99))
+  for(const field of form.querySelectorAll('#numbers input'))field.value=String(randomReport())
   sync()
  }
  // Reject oversized pastes before maxlength silently turns 100 into 10.
@@ -172,7 +181,7 @@ function plumPage(){
   }
  }
  form.oninput=sync
- form.querySelector('.more').onclick=now
+ form.querySelector('button.more').onclick=now
  form.onsubmit=e=>{
   e.preventDefault()
   const data=sync()
