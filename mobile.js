@@ -27,6 +27,7 @@ function settingsPage(){
  <div class="pref-line"><label for="theme">外觀</label><select id="theme"><option value="light">宣紙白</option><option value="dark">夜墨綠</option><option value="auto">跟隨系統</option></select></div>
  <div class="pref-line"><label for="size">內文字級</label><select id="size"><option value="1">標準</option><option value="1.15">大</option><option value="1.3">特大</option></select></div>
  <blockquote>一爻知天地</blockquote><p>從陰陽的變化，讀懂易經的智慧。</p>
+ ${birthSettings()}
  <h4>個人空間</h4>${personalLinks.map(([url,name,info])=>`<a class="quiz-row" href="#${url}">${name}<small>${info} →</small></a>`).join('')}
  <h4>安裝與離線</h4><div class="guide"><div class="app-label"><img src="icon-192.png" width="52" alt="">易境 · 易經互動研習</div>
  <p id="offline-state" role="status"></p>
@@ -49,6 +50,7 @@ systemDark.addEventListener('change',applyReading)
 let installRequest,registration,offlineState='準備離線資料中…'
 function setupPreferences(){
  if(!$('#offline-state'))return
+ bindBirth()
  for(const key of ['theme','size']){
   const el=$('#'+key)
   el.value=prefs[key]

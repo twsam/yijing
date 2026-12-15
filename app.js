@@ -170,7 +170,7 @@ function cast(snapshot='',target=''){
  }
  main.innerHTML=`<section class="section wrap">${title('靜心起卦')}
  <div class="methods">${['y','c'].map(k=>`<button aria-pressed="${method===k}" ${n?'disabled':''} onclick="method='${k}';cast()">${ritual(k)}<span>${methods[k]}<small>${k==='y'?'快速模擬 · 1 ∶ 5 ∶ 7 ∶ 3':'擲三枚錢 · 1 ∶ 3 ∶ 3 ∶ 1'}</small></span></button>`).join('')}</div>
- ${!n?`<div class="extras"><a href="#cast/plum">${icon('cast')}梅花易數<small>農曆年月日時</small></a><a href="#cast/manual">${icon('book')}手動輸入<small>輸入六爻數字</small></a></div>`:''}
+ ${!n?`<div class="extras"><a href="#cast/plum">${icon('cast')}梅花易數<small>時間、報數、文字</small></a><a href="#cast/manual">${icon('book')}手動輸入<small>輸入六爻數字</small></a></div>`:''}
  <p class="hint">${n?'起卦中，重新開始即可切換方法。':'選擇起卦方式，默想問題，由下往上起六爻。'}</p>
  <div class="casting">
  ${order.map(j=>`<div class="throw ${j>=n?'blank':''} ${j===n-1?'fresh':''}"><span>${'初二三四五上'[j]}爻</span>${bar(j>=n||throws[j]%2,moving.includes(j))}<small>${j>=n?'待起':throws[j]+' '+['老陰','少陽','少陰','老陽'][throws[j]-6]}</small></div>`).join('')}

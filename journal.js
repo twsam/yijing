@@ -1,7 +1,7 @@
 const journalKey='yijing.journal.v1'
 const fields={question:'問題與背景',thought:'我的解讀',ai:'AI 解讀',outcome:'後續發展與反思'}
 const categories=['未分類','工作','感情','家庭','學業','生活','其他']
-const validCast=s=>typeof s==='string'&&/^(?:[ycmd][6789]{6}|s[6789]{6}-[0-9]{8}|p[6789]{6}-[0-9]{12})$/.test(s)
+const validCast=s=>typeof s==='string'&&/^(?:[ycmd][6789]{6}|s[6789]{6}-[0-9]{8}|p[6789]{6}-[0-9]{12}(?:uh|[dtwa]h?)?)$/.test(s)
 function readJournal(){
  const list=JSON.parse(localStorage.getItem(journalKey)||'[]')
  if(!Array.isArray(list)||!list.every(validEntry))throw Error('資料格式錯誤')
@@ -94,7 +94,7 @@ function journal(){
  for(const r of list.sort((a,b)=>b.time-a.time)){
   const card=document.createElement('section')
   card.className='guide entry'
-  card.innerHTML=`<small>${new Date(r.time).toLocaleString('zh-TW')} · ${r.category} · ${methods[r.cast[0]]} ${castStamp(r.cast)}</small>
+  card.innerHTML=`<small>${new Date(r.time).toLocaleString('zh-TW')} · ${r.category} · ${r.cast[0]==='p'?plumModes[r.cast[20]||'u'][0]+(r.cast.endsWith('h')?' · 加時辰':''):methods[r.cast[0]]} ${castStamp(r.cast)}</small>
   <h4>${castNames(r.cast)}</h4><p class="question"></p>
   <div class="note-actions"><a class="more" href="#cast/${r.cast}">查看卦象 →</a><button>編輯筆記</button><button>刪除</button></div>`
   card.querySelector('.question').textContent=r.question||'未填問題'

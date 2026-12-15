@@ -80,8 +80,7 @@ function timePanel(date,body,changed,k=0){
 }
 function furtherData(id){
  if(!id||id[0]!=='p')return null
- const [date,time]=castStamp(id).split(' ')
- const d=plumData(date,time)
+ const d=plumSnapshot(id)
  if(!d||d.id!==id)return null
  return {...d,r:plumReading(d.b,d.line-1)}
 }

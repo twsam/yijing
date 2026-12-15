@@ -1,10 +1,10 @@
 function plumCopyText(d,selected,question,observation){
  const {r,b,line,date,time,month,lunar,values}=d
- const lines=['請用繁體中文解讀這次梅花易數時間卦，沿用以下資料，不必重新起卦。']
+ const lines=['請用繁體中文解讀這次梅花易數起卦，沿用以下資料，不必重新起卦。']
  if(question.trim())lines.push('【求問事項】',question.trim())
  const tasks=[]
  if(selected.basic){
-  lines.push('','【起卦資料】',`台灣時間　${date} ${time}（UTC+8）`,`農曆　${lunar}　${dayPillar(date).name}日`,
+  lines.push('','【起卦資料】',plumModes[d.kind][0]+(d.kind==='u'?'':'（本站練習取法）')+' · '+plumRule(d),'請以所列卦象為準，不推算私人輸入。',`台灣時間　${date} ${time}（UTC+8）`,`農曆　${lunar}　${dayPillar(date).name}日`,
    '由初爻至上爻　'+values.join(' ')+'（依動爻換算）',
    `本卦　第 ${b.n} 卦　${b.name}`,b.quote,'動爻　'+b.lines[line-1],
    `互卦　第 ${r.inner.n} 卦　${r.inner.name}`+(r.special?'（由變卦取互）':''),
@@ -52,7 +52,7 @@ function choosePlumCopy(trigger,d){
  const modal=document.createElement('dialog')
  modal.className='copy-settings'
  modal.setAttribute('aria-labelledby','copy-title')
- const choices=[['basic','基本卦象及經文'],['roles','體用五行分析'],['season','時令旺衰'],['dates','應期參考日期'],['sign','外應與個人觀察']]
+ const choices=[['basic','取法、基本卦象及經文'],['roles','體用五行分析'],['season','時令旺衰'],['dates','應期參考日期'],['sign','外應與個人觀察']]
  modal.innerHTML=`<form autocomplete="off">
  <div class="between"><h4 id="copy-title">複製給 AI</h4><button type="button" class="cancel">取消 ×</button></div>
  <p>${d.b.name} → ${d.r.next.name}　·　${d.date}</p>
@@ -61,7 +61,7 @@ function choosePlumCopy(trigger,d){
  <div class="sign-selection" hidden><select aria-label="外應來源"></select><div></div></div>
  <label class="ask">求問事項（選填）<textarea rows="2" placeholder="想深入了解什麼？"></textarea></label>
  <details><summary>預覽複製內容</summary><textarea readonly rows="9" aria-label="完整複製內容"></textarea></details>
- <small>只寫入剪貼簿，不會自動傳送給 AI。</small>
+ <small>只寫入剪貼簿。省略原始報數、原句及實際出生時辰，請自行核對求問與外應。</small>
  <div class="copy-actions"><span role="status"></span><button class="btn" type="submit">確認複製</button></div>
  </form>`
  main.append(modal)

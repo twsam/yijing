@@ -40,3 +40,9 @@
 到[我的易境](https://twsam.github.io/yijing/#me)選擇外觀和內文字級，並確認離線資料已就緒。iPhone 可在 Safari 分享選單加入主畫面，Android 可從 Chrome 選單安裝。卦記、成績與收藏保存在目前的瀏覽器或 App，切換前請匯出卦記。起卦結果可下載 1080 × 1350 的 PNG，支援檔案分享的裝置可直接分享。圖片不含卦記、問題或外應。
 
 離線功能需要 HTTPS 或 localhost。發布時同步更新 index.html 的版號、資源雜湊與 sw.js 的 RELEASE。快取從 HTML 的 link、script 與 style.css 的本地 url 取得清單。新增媒體或變更引用格式時請確認離線清單。
+
+## 梅花易數個人化取法
+
+[起卦](https://twsam.github.io/yijing/#cast/plum)與[學堂第十三章](https://twsam.github.io/yijing/#learn/13)提供年月日時、雙數、三數、文字與時間加數。四種新增取法採本站練習規則。設定只保存出生時支，當次勾選才把時支數加入動爻計算。網址與卦記記錄六爻、取法、起卦時間及是否加入出生時辰。複製內容省略實際出生時辰、原始報數與原句。分享結果仍可能讓人推算部分資訊。
+
+已安裝 Chrome 和 Playwright 的環境可從根目錄執行 node tests/plum.cjs，測試離線起卦、設定、複製預覽、卦記及學堂。

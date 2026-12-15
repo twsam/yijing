@@ -133,6 +133,7 @@ function buildQuestion(c,count,name,why){
  return {text:`點選每一爻切換陰陽，排出「${name}」。`,key:c,count,why}
 }
 function bank(ch){
+ if(ch===13)return methodQuestions()
  if(ch===9)return plumQuestions()
  if(ch>=10)return advancedQuestions(ch)
  const q=question,t=choose([0,1,2,3,4,5,6,7]),b=choose(book),names=book.map(shortName)
