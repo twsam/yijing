@@ -96,6 +96,40 @@ function ritual(mode){
   : '<i></i><i></i><i></i>'
  return `<span aria-hidden="true" class="ritual ${mode}">${symbols}</span>`
 }
+function aiPrompt(origin,next,moving){
+ const count=moving.length
+ const source=count<3?origin:next
+ const focus=priorities(moving).map((j,i)=>
+  `${i?'輔助':'主要'}參考（${source.name}）${source.lines[j]}`)
+ if(count===6&&origin.n<=2)focus.push(origin.n===1?'用九：見群龍無首，吉。':'用六：利永貞。')
+ const lines=throws.map((v,j)=>`${origin.lines[j].slice(0,2)}　${v} ${['老陰 → 陽','少陽','少陰','老陽 → 陰'][v-6]}`)
+ return [
+  '我的問題與背景（可自行補充）＿＿＿＿',
+  '請用繁體中文解讀以下已起好的《周易》卦象，保留原來的六爻順序，不必重新起卦。',
+  '', '【起卦資料】',method==='y'?'大衍筮法（1、5、7、3 權重快速模擬）':'三枚銅錢法',
+  '由初爻至上爻（由下往上）　'+throws.join(' '),...lines,
+  count?`動爻共 ${count} 個　${[...moving].reverse().map(j=>origin.lines[j].slice(0,2)).join('、')}`:'六爻皆靜，無變卦。',
+  '',`【本卦】第 ${origin.n} 卦　${origin.name}`,origin.quote,
+  ...(count?[`【變卦】第 ${next.n} 卦　${next.name}`,next.quote]:[]),
+  '', '【依朱熹變占法的入門讀法】',rules[count][0],...focus,
+  ...(count>=3?['','【本卦動爻原文，供對照】',...[...moving].reverse().map(j=>origin.lines[j])]:[]),
+  '', '請先說明取卦、取爻的理由，再逐句解釋重點經文，區分原文、白話與你的推論。若有變卦，請比較前後的處境。請依我提供的背景，提出值得留意的風險和具體行動。若未填問題，請先做一般導讀，不要臆測我的處境或把結果當成必然預言。'
+ ].join('\n')
+}
+async function copyReading(button,text){
+ try{
+  await navigator.clipboard.writeText(text)
+  const label=button.querySelector('span')
+  label.textContent='已複製，可貼到 AI'
+  setTimeout(()=>label.textContent='複製給 AI',3000)
+ }catch{
+  const dialog=$('#copyFallback'),field=dialog.querySelector('textarea')
+  field.value=text
+  dialog.showModal()
+  field.focus()
+  field.select()
+ }
+}
 function cast(snapshot='',target=''){
  if(!snapshot && throws.length===6) throws=[]
  if(/^[yc][6789]{6}$/.test(snapshot)){
@@ -111,12 +145,16 @@ function cast(snapshot='',target=''){
   const view=book.find(b=>String(b.n)===target)
   const back=`<a class="more" href="${base}">← 返回本卦・${origin.name}</a>`
   const restartButton=`<button class="btn recast" onclick="restart()">${icon('reset')}重新起卦</button>`
+  const copyButton=`<button class="btn light copy-ai" title="複製本次起卦資料、經文和提問範本"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3V15H5"/></svg><span aria-live="polite">複製給 AI</span></button>`
   const result=view?back:`<span>${methods[method]} · 由下往上　${throws.join(' ')}</span>${restartButton}`
   main.innerHTML=`<section class="section wrap">${title(view?(moving.length&&view===next?'變卦詳解':'卦象詳解'):'起卦結果')}
-  <div class="result">${result}</div>
+  <div class="result">${result}${copyButton}</div>
   ${!view&&!moving.length?'<p class="hint">六爻皆靜，卦象不變。</p>':''}
   ${detail(view||origin,view?[]:moving,base,view?null:next)}
-  <div class="result end-actions">${view?back:''}${restartButton}</div></section>`
+  <div class="result end-actions">${view?back:''}${copyButton}${restartButton}</div>
+  <dialog id="copyFallback"><p>瀏覽器無法自動複製，請複製下方已選取的文字。</p><textarea readonly aria-label="起卦資料與 AI 提問"></textarea><form method="dialog"><button class="btn">關閉</button></form></dialog></section>`
+  const prompt=aiPrompt(origin,next,moving)
+  main.querySelectorAll('.copy-ai').forEach(btn=>btn.onclick=()=>copyReading(btn,prompt))
   return
  }
  main.innerHTML=`<section class="section wrap">${title('靜心起卦')}

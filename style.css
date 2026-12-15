@@ -255,3 +255,12 @@ a.side .priority{left:calc(100% + 8px)}
 }
 
 .priority[aria-label="主要參考"]{background:currentColor}
+.result:not(.end-actions) .copy-ai{font-size:15px;padding:9px 16px;gap:8px}
+#copyFallback{width:min(92vw,550px);border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--paper);padding:22px}
+#copyFallback::backdrop{background:#14252288}
+#copyFallback textarea{width:100%;height:42vh;padding:12px;font:16px/1.6 sans-serif;margin-bottom:12px}
+@media(max-width:540px){
+.result:has(.copy-ai){flex-direction:row;gap:10px}
+.result:has(.copy-ai)>span,.end-actions .more{flex-basis:100%;text-align:center;justify-content:center}
+.result .btn.copy-ai,.result .btn.recast{padding:10px;font-size:14px;letter-spacing:0}
+}
