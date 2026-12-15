@@ -1,49 +1,110 @@
 // Gregorian and lunar dates both use Taiwan civil time, regardless of device zone.
 const taipeiDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'})
 const lunarDate=new Intl.DateTimeFormat('en-US-u-ca-chinese',{timeZone:'Asia/Taipei',year:'numeric',month:'numeric',day:'numeric'})
-const prompts={
- 12:'哪一段對話卡住了？換個時間或方式，能讓彼此多聽見什麼？',
- 43:'哪個決定已經拖得太久？做決定前，還需要讓誰知道理由？',
- 38:'你和對方意見不同，但有哪一件小事仍能合作？',
- 55:'眼前成果豐盛，有什麼容易被忽略的細節值得再看一次？',
- 42:'你最近得到的幫助，今天可以怎麼分享給別人？',
- 48:'哪項大家天天倚賴的資源，最近需要有人花心思維護？',
- 4:'對於還不熟悉的事，你最想向誰請教哪個問題？',
- 15:'最近完成的一件事裡，有誰的貢獻值得特別感謝？'
+// FNV-1a on the ASCII date, followed by six Mulberry32 draws.
+function seededDay(date){
+ let state=2166136261
+ for(const ch of date)state=Math.imul(state^ch.charCodeAt(0),16777619)
+ return ()=>{
+  state=(state+0x6D2B79F5)|0
+  let x=Math.imul(state^(state>>>15),state|1)
+  x^=x+Math.imul(x^(x>>>7),x|61)
+  return ((x^(x>>>14))>>>0)/4294967296
+ }
 }
+const reflections=`哪一項本領值得你每天花十分鐘練習？
+今天你能怎麼支持一個人，又讓他保有自己的空間？
+剛起步的計畫裡，哪件事需要找人一起做？
+哪個還沒弄懂的地方，值得你主動請教？
+等待消息時，你能先準備好什麼？
+最近的爭執裡，雙方真正想解決的是同一件事嗎？
+團隊裡的分工，有哪一處還需要說清楚？
+誰讓你感到可以信任？你想怎樣回應這份信任？
+今天的一點累積，會為下一步創造什麼條件？
+有什麼場合需要你多留心一步，顧及別人的感受？
+哪一次坦誠的溝通讓合作變得順利？
+哪段對話卡住了？換個方式能聽見什麼？
+你和背景不同的人，有什麼共同目標？
+手邊多出來的資源，怎麼分配才合適？
+最近完成的一件事裡，有誰的貢獻值得特別感謝？
+享受成果之餘，有哪項準備不能鬆懈？
+你追隨的做法，現在還符合自己的方向嗎？
+哪個反覆出現的小問題，值得回頭找根源？
+今天若走近第一線，你最想聽誰的意見？
+如果站到對方的位置，你會怎麼看自己的行動？
+眼前的阻礙中，哪一個最需要先釐清事實？
+去掉外表的裝飾後，最值得保留的是什麼？
+事情逐漸失去支撐時，你最想守住什麼？
+最近哪個偏離方向的習慣，可以從今天開始調整？
+暫時放下期待，眼前有哪些事實可以確定？
+哪項長期累積的能力，還需要再磨練一下？
+今天讀進去的話和說出去的話，分別滋養了誰？
+你正承擔哪些可以重新分配的責任？
+面對接連的難題，哪一步可以先站穩？
+你現在依靠的條件，哪些值得繼續維護？
+最近一次交流中，你有留給對方回應的空間嗎？
+生活變動時，你最希望保持哪項承諾？
+如果退一步，你能保留哪些選擇？
+你現在的力量，怎麼用才能不給別人壓力？
+有什麼成果值得讓更多人看見？
+暫時不便表達意見時，你想守住哪個原則？
+哪項日常分工可以讓家人更安心？
+你和對方意見不同，但有哪一件小事仍能合作？
+前方受阻時，你能向誰求助？
+壓力減輕後，還有哪個小結沒有解開？
+今天少做哪件事，反而能把重要的事做好？
+最近得到的幫助，今天可以怎麼分享給別人？
+哪個決定已經拖得太久？做決定前，還需要讓誰知道理由？
+一段新關係開始時，你想先說清楚哪些界線？
+讓大家聚在一起的共同目標是什麼？
+往目標前進，今天能踏實走完哪一小步？
+資源有限時，什麼最值得你保留心力？
+哪項大家天天倚賴的資源，最近需要有人花心思維護？
+改變現有做法前，你能怎樣讓相關的人理解原因？
+哪些不同的想法可以組合出新做法？
+遇到突發狀況，什麼能幫助你先穩定下來？
+哪一件事做到這裡，已經可以停下來了？
+進入下一階段前，有哪一步還需要站穩？
+進入一段合作前，雙方對責任的理解一致嗎？
+眼前成果豐盛，有什麼容易被忽略的細節值得再看一次？
+身處陌生環境時，有什麼習慣值得先觀察？
+哪件事適合用溫和而持續的方式推進？
+怎樣的交談讓雙方都感到自在？
+要化解誤會，你能先放下哪個成見？
+哪條規則可以幫助你長久維持生活節奏？
+有哪個承諾需要用具體行動來回應？
+哪一處細節值得你多檢查一次？
+最近完成的事情，需要什麼後續維護？
+走到最後一段路，還有哪一步不能省略？`.split('\n')
 function dailyData(now=new Date()){
- const parts=Object.fromEntries(lunarDate.formatToParts(now).map(p=>[p.type,p.value]))
- const year=Number(parts.relatedYear),month=parseInt(parts.month,10),day=Number(parts.day)
- if(lunarDate.resolvedOptions().calendar!=='chinese'||!year||!month||!day)return null
- const y=(year-4)%12+1, sum=y+month+day,total=sum+7
- const numbers=[7,3,5,1,6,2,4,0]
- const upper=sum%8||8, lower=total%8||8, line=total%6||6
- const b=find(numbers[upper-1]*8+numbers[lower-1]),z=find(b.code^(1<<(line-1)))
- const values=Array.from({length:6},(_,i)=>b.code>>i&1?(i===line-1?9:7):(i===line-1?6:8))
- const date=taipeiDate.format(now)
- const lunar=`${'甲乙丙丁戊己庚辛壬癸'[(year-4)%10]}${'子丑寅卯辰巳午未申酉戌亥'[y-1]}年${parts.month.includes('bis')?'閏':''}${['正','二','三','四','五','六','七','八','九','十','十一','十二'][month-1]}月${day<=10?'初'+('一二三四五六七八九十'[day-1]):day===20?'二十':day===30?'三十':(day<20?'十':'廿')+'一二三四五六七八九'[day%10-1]}`
- return {date,lunar,y,month,day,sum,total,upper,lower,line,b,z,values}
+ const date=taipeiDate.format(now),random=seededDay(date)
+ const values=Array.from({length:6},()=>draw('y',random))
+ const moving=order.filter(i=>[6,9].includes(values[i]))
+ const code=values.reduce((a,v,j)=>a|((v%2)<<j),0)
+ const b=find(code),z=find(moving.reduce((a,j)=>a^(1<<j),code))
+ return {date,day:Number(date.slice(-2)),moving,b,z,values,id:'s'+values.join('')+'-'+date.replaceAll('-','')}
 }
-function dailyView(full=false){
- const d=dailyData()
- if(!d)return '<p class="hint">此瀏覽器未提供農曆日期，請使用支援農曆的瀏覽器。</p>'
- const {date,lunar,y,month,day,sum,total,upper,lower,line,b,z,values}=d
- const stamp=`<small>${date}　農曆${lunar} · 午時</small>`
+function dailyView(full=false,d=dailyData()){
+ const {date,moving,b,z,values,id}=d
+ const stamp=`<small>${date}　台灣時間 · 每日研讀</small>`
  if(!full)return `<section class="today wrap"><a href="#daily"><div><em>每日一卦</em>${stamp}</div>${figure(b.code)}<div><strong>${b.name}</strong><p>${b.gloss[0]}</p></div><span class="more">今日研讀 ${icon('arrow')}</span></a></section>`
- return `<section class="section wrap course">${title('每日一卦')}<p class="hint">${stamp}</p>
- <div class="reading">${comparison(b,z,[line-1],'#read')}
- <h4>${b.name} · 卦辭</h4><blockquote>${b.quote}</blockquote><p>${b.gloss[0]}</p>
- <div class="guide"><em>今日動爻</em><h4>${b.lines[line-1]}</h4><p>${b.gloss[line]}。</p>
- <strong>今日一問</strong><p>${prompts[b.n]}</p>
- <div class="note-actions">${link(b,'本卦詳解')}<button class="more" onclick="editNote('d${values.join('')}',null,'${date} · ${lunar} · 午時　${prompts[b.n]}')">寫入卦記</button></div></div>
+ const ask=reflections[b.n-1]
+ return `<section class="section wrap course">${title('每日一卦')}<p class="hint">${stamp}<br>由下往上　${values.join(' ')}</p>
+ <div class="reading">${moving.length?comparison(b,z,moving,'#read'):`<div class="peek">${figure(b.code)}<strong>${b.name}</strong><em>六爻皆靜</em></div>`}
+ ${moving.length?`<h4>${b.name} · 卦辭</h4><blockquote>${b.quote}</blockquote><p>${b.gloss[0]}</p>`:''}
+ ${guide(b,z,moving)}
+ <div class="guide"><strong>今日一問</strong><p>${ask}</p>
+ <div class="note-actions">${link(b,'本卦詳解')}<a class="more" href="#cast/${id}">完整結果</a><button class="more" onclick="editNote('${id}',null,'${date}　${ask}')">寫入卦記</button></div></div>
  <details class="calculation"><summary>今天的卦是怎麼算的？</summary>
- <p>依<a class="more" href="https://zh.wikisource.org/zh-hant/梅花易數/卷一" target="_blank" rel="noopener">《梅花易數》年月日時起例 ↗</a>取數。本站以農曆正月初一換年，閏月沿用原月數，統一取午時（7），台灣時間午夜更新。這是每日研讀，與個人隨機起卦分開。</p>
- <p>年支自子起 1，依序到亥 12。先天卦數依序為乾、兌、離、震、巽、坎、艮、坤。取餘數時，餘 0 就用除數。</p>
- <p>上卦　年支 ${y} ＋ 月 ${month} ＋ 日 ${day} ＝ ${sum}，除以 8 餘 ${sum%8}，取 ${upper}（${trig[b.code>>3][0]}）。<br>
- 下卦　${sum} ＋ 午時 7 ＝ ${total}，除以 8 餘 ${total%8}，取 ${lower}（${trig[b.code&7][0]}）。<br>
- 動爻　${total} 除以 6 餘 ${total%6}，由下往上第 ${line} 爻動。</p>
- <p>固定加 7 再除以 8，所以下卦總在上卦的前一位，乾之前為坤。這個約定只會產生八種本卦，動爻另算。</p></details>
+ <p>以台灣國曆日期 ${date} 作為隨機種子，依大衍筮法的機率由下而上取六爻。老陰、少陽、少陰、老陽的權重依次是 1、5、7、3。</p>
+ <p>同一天大家看到相同結果，台灣時間午夜換日。卦象可能重複。若想按農曆與時辰取卦，可用<a class="more" href="#cast/plum">梅花易數 →</a></p>
+ <form class="lookup" onsubmit="lookupDay(event)"><input aria-label="指定研讀日期" required type="date" min="1901-01-01" max="2099-12-31" value="${date}"><button class="more">查看指定日期 →</button></form></details>
  <h4>今日一題</h4><div id="exercise"></div></div></section>`
+}
+function lookupDay(event){
+ event.preventDefault()
+ const d=dailyData(new Date(event.target.querySelector('input').value+'T12:00:00+08:00'))
+ location.hash='cast/'+d.id
 }
 let shownDate=taipeiDate.format(new Date())
 function refreshDay(){
@@ -187,13 +248,14 @@ function runQuiz(items,ch,retry=false,daily=false){
  show()
 }
 function dailyPage(){
- main.innerHTML=dailyView(true)
+ const d=dailyData()
+ main.innerHTML=dailyView(true,d)
  if(!$('#exercise'))return
- const {b,line,z,day}=dailyData()
- const j=line-1
+ const {b,day,moving}=d
+ const j=moving[0]??(day%6)
  const topics=[
  [2,question('本卦的下卦是什麼？',trig[b.code&7][0],trig.map(x=>x[0]),'讀下方三爻，對照八卦取象歌。',figure(b.code))],
- [3,question(`${b.name}的${b.lines[j].slice(0,2)}變動後，得到哪一卦？`,z.name,order.map(i=>find(b.code^(1<<i)).name),'只反轉動爻的陰陽，其他五爻保持不變。',figure(b.code))],
+ [3,question(`假設只改變${b.name}的${b.lines[j].slice(0,2)}，得到哪一卦？`,find(b.code^(1<<j)).name,order.map(i=>find(b.code^(1<<i)).name),'只反轉動爻的陰陽，其他五爻保持不變。',figure(b.code))],
  [6,question('今天本卦的互卦是什麼？',find(relations(b.code)[0][1]).name,book.map(x=>x.name),'從本卦取二三四爻為下卦，三四五爻為上卦。',figure(b.code))],
  [7,question(`本卦的${b.lines[j].slice(0,2)}是否當位？`,(b.code>>j&1)===j%2?'失位':'當位',['當位','失位'],'奇數爻位屬陽，偶數爻位屬陰。陰陽相符即當位。',figure(b.code))]
  ]

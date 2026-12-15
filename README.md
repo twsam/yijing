@@ -24,6 +24,8 @@
 
 ## 每日一卦與章節測驗
 
-[每日一卦](https://twsam.github.io/yijing/#daily) 參考[《梅花易數》年月日時起例](https://zh.wikisource.org/zh-hant/梅花易數/卷一)。取台灣日期，使用瀏覽器的農曆曆法。正月初一換年，閏月取原月數，時支固定午時（7）。因此只有八種本卦，並非六十四卦輪播。卦記中六爻數字是依動爻位置換算的表示方式。
+[每日一卦](https://twsam.github.io/yijing/#daily) 使用台灣國曆日期 YYYY-MM-DD。對日期字串取 FNV-1a 32 位元雜湊作為 Mulberry32 種子，連續抽取六爻，依 1、5、7、3 權重從初爻排至上爻。同一天得到相同卦象，日期不同仍可能重複。
+
+[梅花易數](https://twsam.github.io/yijing/#cast/plum) 參考[年月日時起例](https://zh.wikisource.org/zh-hant/梅花易數/卷一)。輸入台灣時間，以瀏覽器農曆換算，農曆正月初一換年，閏月取原月數。子時自 23 時起，午夜換日。網址會保留所選日期與時間，分享前請留意。舊版固定午時卦記仍可閱讀。
 
 [章節測驗](https://twsam.github.io/yijing/#quiz) 每次五題，支援錯題複習。分章最高分儲存在此瀏覽器，卦記備份不含成績。

@@ -85,7 +85,7 @@ function detail(b,moving=[],base='#read',next=null){
  <div class="between bottom"><a href="#list">全部卦象</a><a target="_blank" rel="noopener" href="${b.url}">維基文庫原文 ↗</a></div></div>`
 }
 let method='y'
-const methods={y:'大衍筮法',c:'三枚銅錢法',m:'手動輸入',d:'每日一卦（農曆午時）'}
+const methods={y:'大衍筮法',c:'三枚銅錢法',m:'手動輸入',d:'每日一卦（舊版農曆午時）',p:'梅花易數',s:'每日一卦（日期種子）'}
 function draw(mode,random=Math.random){
  if(mode==='y'){
   const r=Math.floor(random()*16)
@@ -135,15 +135,16 @@ async function copyReading(button,text){
  }
 }
 function cast(snapshot='',target=''){
- if(!snapshot && throws.length===6){throws=[];if(method==='m'||method==='d')method='y'}
+ if(!snapshot && throws.length===6){throws=[];if(!['y','c'].includes(method))method='y'}
+ if(snapshot&&!validCast(snapshot)){throws=[];method='y';snapshot=''}
  if(validCast(snapshot)){
   method=snapshot[0]
-  throws=Array.from(snapshot.slice(1),Number)
+  throws=Array.from(snapshot.slice(1,7),Number)
  }
  const n=throws.length
  const moving=order.filter(j=>[6,9].includes(throws[j]))
  if(n===6){
-  const base='#cast/'+method+throws.join('')
+  const base='#cast/'+snapshot
   const code=throws.reduce((a,v,j)=>a|((v%2)<<j),0)
   const origin=find(code),next=find(moving.reduce((a,j)=>a^(1<<j),code))
   const view=book.find(b=>String(b.n)===target)
@@ -151,28 +152,30 @@ function cast(snapshot='',target=''){
   const restartButton=`<button class="btn recast" onclick="restart()">${icon('reset')}重新起卦</button>`
   const copyButton=`<button class="btn light copy-ai" title="複製本次起卦資料、經文和提問範本"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3V15H5"/></svg><span aria-live="polite">複製給 AI</span></button>`
   const noteButton=`<button class="btn light note-btn" onclick="editNote('${base.slice(6)}')">儲存卦記</button>`
-  const result=view?back:`<span>${methods[method]} · 由下往上　${throws.join(' ')}</span>${restartButton}`
+  const result=view?back:`<span>${methods[method]}${method==='s'?' · '+castStamp(snapshot):''} · 由下往上　${throws.join(' ')}</span>${restartButton}`
   main.innerHTML=`<section class="section wrap">${title(view?(moving.length&&view===next?'變卦詳解':'卦象詳解'):'起卦結果')}
   <div class="result">${result}${copyButton}${noteButton}</div>
+  ${!view&&method==='p'?plumInfo(snapshot):''}
   ${!view&&!moving.length?'<p class="hint">六爻皆靜，卦象不變。</p>':''}
   ${detail(view||origin,view?[]:moving,base,view?null:next)}
   <div class="result end-actions">${view?back:''}${noteButton}${copyButton}${restartButton}</div>
   <dialog id="copyFallback"><p>瀏覽器無法自動複製，請複製下方已選取的文字。</p><textarea readonly aria-label="起卦資料與 AI 提問"></textarea><form method="dialog"><button class="btn">關閉</button></form></dialog></section>`
-  const prompt=aiPrompt(origin,next,moving)
+  const prompt=aiPrompt(origin,next,moving)+(castStamp(snapshot)?'\n台灣時間　'+castStamp(snapshot):'')
   main.querySelectorAll('.copy-ai').forEach(btn=>btn.onclick=()=>copyReading(btn,prompt))
   return
  }
  main.innerHTML=`<section class="section wrap">${title('靜心起卦')}
  <div class="methods">${['y','c'].map(k=>`<button aria-pressed="${method===k}" ${n?'disabled':''} onclick="method='${k}';cast()">${ritual(k)}<span>${methods[k]}<small>${k==='y'?'快速模擬 · 1 ∶ 5 ∶ 7 ∶ 3':'擲三枚錢 · 1 ∶ 3 ∶ 3 ∶ 1'}</small></span></button>`).join('')}</div>
+ ${!n?`<div class="extras"><a href="#cast/plum">${icon('cast')}梅花易數<small>農曆年月日時</small></a><a href="#cast/manual">${icon('book')}手動輸入<small>輸入六爻數字</small></a></div>`:''}
  <p class="hint">${n?'起卦中，重新開始即可切換方法。':'選擇起卦方式，默想問題，由下往上起六爻。'}</p>
- ${!n?'<div class="manual-link"><a class="more" href="#cast/manual">已有六爻數字？手動輸入 →</a></div>':''}
  <div class="casting">
  ${order.map(j=>`<div class="throw ${j>=n?'blank':''} ${j===n-1?'fresh':''}"><span>${'初二三四五上'[j]}爻</span>${bar(j>=n||throws[j]%2,moving.includes(j))}<small>${j>=n?'待起':throws[j]+' '+['老陰','少陽','少陰','老陽'][throws[j]-6]}</small></div>`).join('')}
  <button class="btn" onclick="toss()">${icon('cast')}起第${'一二三四五六'[n]}爻</button><button class="again" onclick="restart()">重新開始</button></div>
  <p class="hint">比例依序為 6 老陰、7 少陽、8 少陰、9 老陽。<br>老陰轉陽，老陽轉陰。少陰與少陽不變。</p></section>`
 }
 function restart(){
- if(method==='d')method='y'
+ if(method==='p'){method='y';throws=[];location.hash='cast/plum';return}
+ if(method==='s'||method==='d')method='y'
  throws=[]
  if(method==='m'){method='y';location.hash='cast/manual';return}
  if(location.hash!=='#cast')location.hash='cast'
@@ -190,6 +193,7 @@ function route(){
  if(page==='quiz')startChapter(Number(id))
  else if(page==='daily')dailyPage()
  else if(page==='journal')journal()
+ else if(page==='cast'&&id==='plum')plumPage()
  else if(page==='cast'&&id==='manual')manual()
  else if(page==='cast')cast(id,target)
  else if(page==='learn')main.innerHTML=learn(id)

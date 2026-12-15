@@ -1,7 +1,7 @@
 const journalKey='yijing.journal.v1'
 const fields={question:'問題與背景',thought:'我的解讀',ai:'AI 解讀',outcome:'後續發展與反思'}
 const categories=['未分類','工作','感情','家庭','學業','生活','其他']
-const validCast=s=>typeof s==='string'&&/^[ycmd][6789]{6}$/.test(s)
+const validCast=s=>typeof s==='string'&&/^(?:[ycmd][6789]{6}|s[6789]{6}-[0-9]{8}|p[6789]{6}-[0-9]{12})$/.test(s)
 function readJournal(){
  const list=JSON.parse(localStorage.getItem(journalKey)||'[]')
  if(!Array.isArray(list)||!list.every(validEntry))throw Error('資料格式錯誤')
@@ -18,7 +18,7 @@ function updateJournal(fn){
  }catch{alert('無法儲存。請檢查瀏覽器的儲存權限、可用空間與資料格式。原有卦記未變更。');return false}
 }
 function castNames(s){
- const values=Array.from(s.slice(1),Number)
+ const values=Array.from(s.slice(1,7),Number)
  const toBook=test=>find(values.reduce((a,x,j)=>a+(test(x)?1<<j:0),0))
  const b=toBook(x=>x%2),z=toBook(x=>x===6||x===7)
  return b.name+(b===z?' · 六爻皆靜':' → '+z.name)
@@ -30,7 +30,7 @@ function editNote(castId,id,question=''){
  const dialog=document.createElement('dialog')
  dialog.className='note-dialog'
  dialog.innerHTML=`<form><div class="between"><h4>${entry?'編輯':'儲存'}卦記</h4><button type="button" class="cancel">取消 ×</button></div>
- <p>${castNames(castId)}　·　${castId.slice(1)}</p>
+ <p>${castNames(castId)}　·　${castId.slice(1,7)}　${castStamp(castId)}</p>
  <label>分類<select name="category">${categories.map(c=>`<option>${c}</option>`).join('')}</select></label>
  ${Object.entries(fields).map(([k,label])=>`<label>${label}<textarea name="${k}" rows="${k==='question'?2:3}" placeholder="選填"></textarea></label>`).join('')}
  <small>只存於這個瀏覽器。分享卦象網址或複製給 AI 時不含這些筆記。</small>
@@ -91,7 +91,7 @@ function journal(){
  for(const r of list.sort((a,b)=>b.time-a.time)){
   const card=document.createElement('section')
   card.className='guide entry'
-  card.innerHTML=`<small>${new Date(r.time).toLocaleString('zh-TW')} · ${r.category} · ${methods[r.cast[0]]}</small>
+  card.innerHTML=`<small>${new Date(r.time).toLocaleString('zh-TW')} · ${r.category} · ${methods[r.cast[0]]} ${castStamp(r.cast)}</small>
   <h4>${castNames(r.cast)}</h4><p class="question"></p>
   <div class="note-actions"><a class="more" href="#cast/${r.cast}">查看卦象 →</a><button>編輯筆記</button><button>刪除</button></div>`
   card.querySelector('.question').textContent=r.question||'未填問題'
