@@ -61,6 +61,19 @@ article p,.reading p,.row p{font:16px/1.95 "Microsoft JhengHei",sans-serif;color
 .more{display:inline-flex;gap:11px;color:var(--jade);border-bottom:1px solid #a58b58;padding-bottom:4px;white-space:nowrap}
 .undo{display:block;margin-top:12px;font-size:14px;color:var(--muted)}
 footer{text-align:center;padding:24px 0;font-size:14px;color:#756e5e;border-top:1px solid var(--line)}
+.release{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 18px;font:13px/1.6 "Microsoft JhengHei",sans-serif;margin-top:5px}
+.release button{color:var(--jade);text-decoration:underline;text-underline-offset:4px;min-height:40px}
+.release button:hover,#updates button:hover{color:var(--red)}
+#updates{width:min(92vw,540px);max-height:85vh;padding:clamp(20px,5vw,36px);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:8px}
+#updates::backdrop{background:#192f2b88}
+#updates form{display:flex;align-items:center;justify-content:space-between}
+#updates h3{font-size:26px;margin:0}
+#updates h4{font-size:20px;letter-spacing:1px;margin:24px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+#updates small{font:14px Georgia;color:var(--gold);margin-left:10px}
+#updates ul{padding-left:1.3em}
+#updates li,#updates p{font:15px/1.8 "Microsoft JhengHei",sans-serif;margin-bottom:8px}
+#updates li::marker{color:var(--gold)}
+@media(max-width:500px){.release button{width:100%}}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:15px}
 .tile{display:grid;justify-items:center;padding:12px 8px 18px;letter-spacing:2px;font-size:18px}
 .tile:hover{transform:translateY(-3px);border-color:var(--gold)}
