@@ -85,7 +85,7 @@ function detail(b,moving=[],base='#read',next=null){
  <div class="between bottom"><a href="#list">全部卦象</a><a target="_blank" rel="noopener" href="${b.url}">維基文庫原文 ↗</a></div></div>`
 }
 let method='y'
-const methods={y:'大衍筮法',c:'三枚銅錢法',m:'手動輸入'}
+const methods={y:'大衍筮法',c:'三枚銅錢法',m:'手動輸入',d:'每日一卦（農曆午時）'}
 function draw(mode,random=Math.random){
  if(mode==='y'){
   const r=Math.floor(random()*16)
@@ -135,7 +135,7 @@ async function copyReading(button,text){
  }
 }
 function cast(snapshot='',target=''){
- if(!snapshot && throws.length===6){throws=[];if(method==='m')method='y'}
+ if(!snapshot && throws.length===6){throws=[];if(method==='m'||method==='d')method='y'}
  if(validCast(snapshot)){
   method=snapshot[0]
   throws=Array.from(snapshot.slice(1),Number)
@@ -172,6 +172,7 @@ function cast(snapshot='',target=''){
  <p class="hint">比例依序為 6 老陰、7 少陽、8 少陰、9 老陽。<br>老陰轉陽，老陽轉陰。少陰與少陽不變。</p></section>`
 }
 function restart(){
+ if(method==='d')method='y'
  throws=[]
  if(method==='m'){method='y';location.hash='cast/manual';return}
  if(location.hash!=='#cast')location.hash='cast'
@@ -185,8 +186,10 @@ function toss(){
 }
 function route(){
  const [page,id,target]=location.hash.slice(1).split('/')
- document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(page==='read'?'list':page||'home')))
- if(page==='journal')journal()
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(page==='read'?'list':page==='quiz'?'learn':page||'home')))
+ if(page==='quiz')startChapter(Number(id))
+ else if(page==='daily')dailyPage()
+ else if(page==='journal')journal()
  else if(page==='cast'&&id==='manual')manual()
  else if(page==='cast')cast(id,target)
  else if(page==='learn')main.innerHTML=learn(id)
@@ -196,7 +199,7 @@ function route(){
  else if(page==='about')main.innerHTML=`<section class="section wrap">${title('經文與導讀')}<div class="reading"><p>卦辭、爻辭採自維基文庫《周易》，經 <a href="https://github.com/toastedqu/meihua/blob/main/app/data/classics.json">meihua 公版經文資料</a>整理與繁體轉換。不同版本的用字、標點可能有別，各卦附原文連結。</p><p>本站撰寫的白話導讀提供一種閱讀角度。起卦使用隨機模擬，供學習與自我反思。收藏保存在目前瀏覽器。</p><p>字型採用 Ma Shan Zheng 與 Noto Serif TC，依 SIL OFL 1.1 授權使用。</p></div></section>`
  else{
   if(page==='lab'&&/^\d{1,2}$/.test(id)&&Number(id)<64){code=Number(id);historyCodes=[]}
-  main.innerHTML=(page==='lab'?'':hero())+lab();experiment()}
+  main.innerHTML=(page==='lab'?'':hero()+dailyView())+lab();experiment()}
  scrollTo(0,0)
 }
 window.onhashchange=route

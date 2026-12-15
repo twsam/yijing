@@ -1,7 +1,7 @@
 const journalKey='yijing.journal.v1'
 const fields={question:'問題與背景',thought:'我的解讀',ai:'AI 解讀',outcome:'後續發展與反思'}
 const categories=['未分類','工作','感情','家庭','學業','生活','其他']
-const validCast=s=>typeof s==='string'&&/^[ycm][6789]{6}$/.test(s)
+const validCast=s=>typeof s==='string'&&/^[ycmd][6789]{6}$/.test(s)
 function readJournal(){
  const list=JSON.parse(localStorage.getItem(journalKey)||'[]')
  if(!Array.isArray(list)||!list.every(validEntry))throw Error('資料格式錯誤')

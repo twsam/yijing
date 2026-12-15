@@ -11,11 +11,11 @@ const lessons=[
 function learn(id){
  const i=Number(id)-1
  const index=lessons.map(([name,note,c],j)=>`<a href="#learn/${j+1}">${figure(c,j<2?3:6)}<div><em>第 ${j+1} 章</em><strong>${name}</strong><span>${note}</span></div>${icon('arrow')}</a>`)
- if(!lessons[i])return `<section class="section wrap">${title('易經學堂')}<p class="hint">從第一章開始，或直接選擇想練習的主題</p>
+ if(!lessons[i])return `<section class="section wrap">${title('易經學堂')}<p class="hint">從第一章開始，或直接選擇想練習的主題</p><div class="quiz-actions"><a class="btn" href="#quiz">章節測驗與成績 →</a><a class="more" href="#daily">每日一卦</a></div>
  ${[0,3,5].map((start,j)=>`<h4 class="chapter">${['入門 · 認識卦象','應用 · 背卦與解卦','進階 · 卦象與爻位'][j]}</h4><div class="syllabus">${index.slice(start,[3,5,8][j]).join('')}</div>`).join('')}</section>`
  const jump=k=>lessons[k]?`<a href="#learn/${k+1}">${k<i?'← 上一章':'下一章 →'}</a>`:'<span></span>'
  return `<section class="section wrap course"><div class="between"><a href="#learn">← 章節目錄</a><em>第 ${i+1} 章 ／ ${lessons.length}</em></div>
- <h2>${lessons[i][0]}</h2><div class="reading">${chapterBody(i)}</div>
+ <h2>${lessons[i][0]}</h2><div class="reading">${chapterBody(i)}<div class="practice-link"><span>本章練習 · 5 題</span><a class="btn" href="#quiz/${i+1}">開始測驗 →</a></div></div>
  <div class="between pager">${jump(i-1)}<a href="#learn">回目錄</a>${jump(i+1)}</div></section>`
 }
 function relations(c){
