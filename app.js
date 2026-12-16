@@ -169,13 +169,52 @@ function cast(snapshot='',target=''){
   return
  }
  main.innerHTML=`<section class="section wrap">${title('靜心起卦')}
- <div class="methods">${['y','c'].map(k=>`<button aria-pressed="${method===k}" ${n?'disabled':''} onclick="method='${k}';cast()">${ritual(k)}<span>${methods[k]}<small>${k==='y'?'快速模擬 · 1 ∶ 5 ∶ 7 ∶ 3':'擲三枚錢 · 1 ∶ 3 ∶ 3 ∶ 1'}</small></span></button>`).join('')}</div>
- ${!n?`<div class="extras"><a href="#cast/plum">${icon('cast')}梅花易數<small>時間、報數、文字</small></a><a href="#cast/manual">${icon('book')}手動輸入<small>輸入六爻數字</small></a></div>`:''}
- <p class="hint">${n?'起卦中，重新開始即可切換方法。':'選擇起卦方式，默想問題，由下往上起六爻。'}</p>
- <div class="casting">
- ${order.map(j=>`<div class="throw ${j>=n?'blank':''} ${j===n-1?'fresh':''}"><span>${'初二三四五上'[j]}爻</span>${bar(j>=n||throws[j]%2,moving.includes(j))}<small>${j>=n?'待起':throws[j]+' '+['老陰','少陽','少陰','老陽'][throws[j]-6]}</small></div>`).join('')}
- <button class="btn" onclick="toss()">${icon('cast')}起第${'一二三四五六'[n]}爻</button><button class="again" onclick="restart()">重新開始</button></div>
+ <div class="methods">${['y','c'].map(k=>`<button aria-pressed="${method===k}" ${n?'disabled':''} onclick="selectRitual('${k}')">${ritual(k)}<span>${methods[k]}<small>${k==='y'?'快速模擬 · 1 ∶ 5 ∶ 7 ∶ 3':'擲三枚錢 · 1 ∶ 3 ∶ 3 ∶ 1'}</small></span></button>`).join('')}</div>
+ <div class="extras" ${n?'inert':''}><a href="#cast/plum">${icon('cast')}梅花易數<small>時間、報數、文字</small></a><a href="#cast/manual">${icon('book')}手動輸入<small>輸入六爻數字</small></a></div>
+ <div class="casting ritual-panel">
+ <strong class="ritual-name">${methods[method]}</strong>
+ <p class="hint">靜心默念所問之事，由下往上起六爻。</p>
+ ${order.map(j=>`<div class="throw" data-line="${j}"></div>`).join('')}
+ <div class="cast-steps" role="progressbar" aria-label="起卦進度" aria-valuemin="0" aria-valuemax="6">${'<i></i>'.repeat(6)}</div>
+ <button class="btn toss" onclick="toss()">${icon('cast')}<span></span></button>
+ <button class="again" onclick="restart()">重新開始</button></div>
  <p class="hint">比例依序為 6 老陰、7 少陽、8 少陰、9 老陽。<br>老陰轉陽，老陽轉陰。少陰與少陽不變。</p></section>`
+ updateRitual()
+}
+function castSpace(){
+ return innerHeight-(parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom)||0)
+}
+function focusCast(el,block='start',target=el){
+ if(!el)return
+ if(!el.matches('button'))el.tabIndex=-1
+ el.focus({preventScroll:true})
+ target.scrollIntoView({block,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+}
+function selectRitual(k){
+ method=k
+ for(const [i,button] of document.querySelectorAll('.methods button').entries()){
+  button.setAttribute('aria-pressed',['y','c'][i]===k)
+ }
+ $('.ritual-name').textContent=methods[k]
+ const panel=$('.ritual-panel')
+ const short=panel.offsetHeight>castSpace()
+ const button=$('.toss')
+ focusCast(button,short?'end':'center',short?button:panel)
+}
+function updateRitual(){
+ const n=throws.length
+ for(const row of document.querySelectorAll('.ritual-panel .throw')){
+  const j=Number(row.dataset.line),v=throws[j]
+  row.classList.toggle('blank',!v)
+  row.classList.toggle('fresh',j===n-1)
+  if(row.dataset.value===String(v))continue
+  row.dataset.value=String(v)
+  row.innerHTML=`<span>${'初二三四五上'[j]}爻</span>${bar(!v||v%2,v===6||v===9)}<small>${v?v+' '+['老陰','少陽','少陰','老陽'][v-6]:'待起'}</small>`
+ }
+ const progress=$('.cast-steps')
+ progress.setAttribute('aria-valuenow',n)
+ Array.from(progress.children).forEach((dot,i)=>dot.classList.toggle('done',i<n))
+ $('.toss span').textContent=n===6?'起卦完成':'起第'+'一二三四五六'[n]+'爻'
 }
 function restart(){
  if(method==='p'){method='y';throws=[];location.hash='cast/plum';return}
@@ -185,11 +224,19 @@ function restart(){
  if(location.hash!=='#cast')location.hash='cast'
  else {cast();scrollTo(0,0)}
 }
+let completedCast=null
 function toss(){
  if(throws.length>=6)return
  throws.push(draw(method))
- if(throws.length===6)location.hash='cast/'+method+throws.join('')
- else cast()
+ if(throws.length===1){
+  for(const button of document.querySelectorAll('.methods button'))button.disabled=true
+  $('.extras').inert=true
+ }
+ updateRitual()
+ if(throws.length===6){
+  completedCast=method+throws.join('')
+  location.hash='cast/'+completedCast
+ }
 }
 function route(){
  $('.share-dialog')?.close()
@@ -210,5 +257,14 @@ function route(){
  else{
   if(page==='lab'&&/^\d{1,2}$/.test(id)&&Number(id)<64){code=Number(id);historyCodes=[]}
   main.innerHTML=(page==='lab'?'':hero()+dailyView())+lab();experiment()}
- scrollTo(0,0)
+ const finished=completedCast&&page==='cast'&&id===completedCast
+ completedCast=null
+ if(finished){
+  const panel=$('.reading .compare')||$('.reading .intro')
+  const space=castSpace()
+  const fits=panel.getBoundingClientRect().bottom+scrollY<=space
+  focusCast(panel,fits||panel.offsetHeight>space?'start':'center',fits?document.body:panel)
+ }else if(page==='cast'&&matchMedia('(max-width:760px)').matches&&['plum','manual'].includes(id)){
+  focusCast(id==='plum'?$('.plum-tabs button'):$('.manual'))
+ }else scrollTo(0,0)
 }

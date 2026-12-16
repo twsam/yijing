@@ -109,3 +109,30 @@
  .course .prob-lab select{font-size:15px}
  .prob-scroll th:first-child{width:16%}
 }
+
+.extras[inert]{opacity:.52}
+.ritual-name{font-size:20px;color:var(--jade);letter-spacing:.16em}
+.ritual-panel .hint{margin:4px auto 14px;font-size:14px;letter-spacing:0}
+.cast-steps{display:flex;justify-content:center;gap:12px;margin:16px auto}
+.cast-steps i{width:10px;height:10px;border-radius:50%;border:1px solid var(--gold)}
+.cast-steps .done{background:var(--gold)}
+.ritual-panel .toss{margin:0 auto 6px;width:min(88%,320px);height:58px;font-size:20px;touch-action:manipulation;scroll-margin-bottom:18px}
+.ritual-panel .toss:hover{transform:none}
+.ritual-panel .again{min-height:40px;padding-inline:14px}
+.ritual-panel .throw small{white-space:nowrap}
+.plum-tabs button,.manual{scroll-margin-top:20px}
+@media(max-width:760px){
+ .ritual-panel{padding:16px 8px 8px}
+ .ritual-panel .throw{height:clamp(29px,5.2svh,41px)}
+ .ritual-panel .throw .bar{width:min(42vw,180px)}
+ .ritual-panel .throw{gap:14px}
+ .ritual-panel .throw small{margin-left:10px}
+ .ritual-panel .again{min-height:44px}
+}
+@media(max-height:620px){
+ .ritual-panel .hint{margin:0 auto 6px}
+ .cast-steps{margin:10px auto}
+}
+@media(prefers-reduced-motion:reduce){
+ .fresh .bar,.methods button[aria-pressed=true] .ritual{animation:none}
+}
