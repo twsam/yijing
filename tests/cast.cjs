@@ -36,7 +36,23 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     if(width===390)await p.waitForTimeout(650)
     const result=await p.locator('.reading .panel:focus').boundingBox()
     assert(result.y<dock.y&&result.y+result.height>0)
-    console.log(width,height,key,'6 taps at',x,y)
+    for(const position of [0,1]){
+     const recast=p.locator('.recast').nth(position)
+     await recast.evaluate(el=>el.scrollIntoView({block:'center'}))
+     await recast.tap()
+     await p.waitForSelector('.toss:focus')
+     if(width===390)await p.waitForTimeout(650)
+     assert.equal(await p.locator('.methods button').nth(idx).getAttribute('aria-pressed'),'true')
+     assert.equal(await p.locator('.cast-steps .done').count(),0)
+     assert.equal(await p.locator('.throw.blank').count(),6)
+     assert.equal(await btn.innerText(),'起第一爻')
+     assert.deepEqual(await btn.boundingBox(),box)
+     for(let n=0;n<6;n++)await p.touchscreen.tap(x,y)
+     await p.waitForSelector('.reading .panel:focus')
+     assert.match(p.url(),new RegExp('#cast/'+key+'[6789]{6}$'))
+     if(width===390)await p.waitForTimeout(650)
+    }
+    console.log(width,height,key,'3 rounds at',x,y)
    }
   }
   await p.evaluate(()=>location.hash='cast')

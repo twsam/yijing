@@ -216,7 +216,9 @@ function updateRitual(){
  Array.from(progress.children).forEach((dot,i)=>dot.classList.toggle('done',i<n))
  $('.toss span').textContent=n===6?'起卦完成':'起第'+'一二三四五六'[n]+'爻'
 }
+let focusRecast=false
 function restart(){
+ focusRecast=location.hash!=='#cast'&&(method==='y'||method==='c')
  if(method==='p'){method='y';throws=[];location.hash='cast/plum';return}
  if(method==='s'||method==='d')method='y'
  throws=[]
@@ -259,7 +261,10 @@ function route(){
   main.innerHTML=(page==='lab'?'':hero()+dailyView())+lab();experiment()}
  const finished=completedCast&&page==='cast'&&id===completedCast
  completedCast=null
- if(finished){
+ const recast=focusRecast&&location.hash==='#cast'
+ focusRecast=false
+ if(recast)selectRitual(method)
+ else if(finished){
   const panel=$('.reading .compare')||$('.reading .intro')
   const space=castSpace()
   const fits=panel.getBoundingClientRect().bottom+scrollY<=space
